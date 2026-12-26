@@ -36,9 +36,9 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   useEffect(() => {
     if (!user) return;
     const fetchAll = () => {
-      fetch(`http://localhost:5000/api/menu/${user.id}`).then((r) => r.json()).then(setMenuList);
-      fetch(`http://localhost:5000/api/tables/${user.id}`).then((r) => r.json()).then(setTableList);
-      fetch(`http://localhost:5000/api/orders/${user.id}`).then((r) => r.json()).then(setOrders);
+      fetch(`/api/menu/${user.id}`).then((r) => r.json()).then(setMenuList);
+      fetch(`/api/tables/${user.id}`).then((r) => r.json()).then(setTableList);
+      fetch(`/api/orders/${user.id}`).then((r) => r.json()).then(setOrders);
     };
     fetchAll();
     const id = setInterval(fetchAll, 4000);
@@ -50,7 +50,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
     setError("");
     const url = isRegister ? "/api/auth/register" : "/api/auth/login";
     const body = isRegister ? { restaurantName, ownerName, email, password } : { email, password };
-    const res = await fetch(`http://localhost:5000${url}`, {
+    const res = await fetch(`${url}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -67,7 +67,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
 
   const addMenu = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://localhost:5000/api/menu", {
+    const res = await fetch("/api/menu", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ restaurantId: user.id, itemName, price, category }),
@@ -80,7 +80,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
 
   const addTable = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://localhost:5000/api/tables", {
+    const res = await fetch("/api/tables", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ restaurantId: user.id, tableNumber }),
@@ -91,7 +91,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   };
 
   const setStatus = async (orderId, status) => {
-    await fetch(`http://localhost:5000/api/orders/${orderId}/status`, {
+    await fetch(`/api/orders/${orderId}/status`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
