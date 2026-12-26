@@ -2,34 +2,48 @@ const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const fs = require("fs");
 const path = require("path");
+const mongoose = require("mongoose");
+
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 const JWT_SECRET = "qrivo_super_secret_key_2026";
-const DB_FILE = "./database.json";
+const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://akashrmp87899_db_user:qLaTI8tK6TLmTvwa@cluster0.4lljbkf.mongodb.net/qrivo?retryWrites=true&w=majority";
 
-let db = { restaurants: [], menuItems: [], tables: [], orders: [] };
-if (fs.existsSync(DB_FILE)) {
-  try {
-    db = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
-  } catch (e) {
-    console.log("Creating fresh database...");
-  }
-}
+mongoose.connect(MONGO_URI)
+  .then(() => console.log("Connected to MongoDB Atlas Cloud!"))
+  .catch((err) => console.error("MongoDB Error:", err));
 
-const saveDB = () => {
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
-};
+// MongoDB Schemas
+const Restaurant = mongoose.model("Restaurant", new mongoose.Schema({
+  restaurantName: String,
+  ownerName: String,
+  email: { type: String, unique: true },
+  password: String,
+}));
 
-const restaurants = db.restaurants;
-const menuItems = db.menuItems;
-const tables = db.tables;
-const orders = db.orders;
+const MenuItem = mongoose.model("MenuItem", new mongoose.Schema({
+  restaurantId: String,
+  itemName: String,
+  price: Number,
+  category: String,
+}));
 
+const Table = mongoose.model("Table", new mongoose.Schema({
+  restaurantId: String,
+  tableNumber: String,
+}));
 
+const Order = mongoose.model("Order", new mongoose.Schema({
+  restaurantId: String,
+  tableNumber: String,
+  items: Array,
+  totalAmount: Number,
+  status: { type: String, default: "Pending" },
+  time: String,
+}, { timestamps: true }));
 
 // 1. Restaurant Registration
 app.post("/api/auth/register", async (req, res) => {
@@ -38,20 +52,11 @@ app.post("/api/auth/register", async (req, res) => {
     if (!restaurantName || !ownerName || !email || !password) {
       return res.status(400).json({ error: "All fields are required" });
     }
-    if (restaurants.find((r) => r.email === email)) {
-      return res.status(400).json({ error: "Email already registered" });
-    }
+    const existing = await Restaurant.findOne({ email });
+    if (existing) return res.status(400).json({ error: "Email already registered" });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newRestaurant = {
-      id: Date.now().toString(),
-      restaurantName,
-      ownerName,
-      email,
-      password: hashedPassword,
-    };
-    restaurants.push(newRestaurant);
-    saveDB();
+    await Restaurant.create({ restaurantName, ownerName, email, password: hashedPassword });
     res.status(201).json({ message: "Restaurant registered successfully!" });
   } catch (err) {
     res.status(500).json({ error: "Server error" });
@@ -62,16 +67,16 @@ app.post("/api/auth/register", async (req, res) => {
 app.post("/api/auth/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-    const restaurant = restaurants.find((r) => r.email === email);
+    const restaurant = await Restaurant.findOne({ email });
     if (!restaurant || !(await bcrypt.compare(password, restaurant.password))) {
       return res.status(400).json({ error: "Invalid email or password" });
     }
 
-    const token = jwt.sign({ id: restaurant.id }, JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ id: restaurant._id }, JWT_SECRET, { expiresIn: "7d" });
     res.json({
       token,
       restaurant: {
-        id: restaurant.id,
+        id: restaurant._id,
         restaurantName: restaurant.restaurantName,
         ownerName: restaurant.ownerName,
       },
@@ -81,83 +86,60 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// 3. Public Restaurant Info
-app.get("/api/public/restaurant/:id", (req, res) => {
-  const restaurant = restaurants.find((r) => String(r.id) === String(req.params.id));
-  if (!restaurant) return res.status(404).json({ error: "Restaurant not found" });
-  const items = menuItems.filter((m) => String(m.restaurantId) === String(req.params.id));
-  res.json({ restaurantName: restaurant.restaurantName, menu: items });
-});
-
-// 4. Digital Menu APIs
-app.post("/api/menu", (req, res) => {
+// 3. Digital Menu APIs
+app.post("/api/menu", async (req, res) => {
   const { restaurantId, itemName, price, category } = req.body;
-  const newItem = {
-    id: Date.now().toString(),
+  const item = await MenuItem.create({
     restaurantId: String(restaurantId),
     itemName,
     price: Number(price),
     category: category || "Main Course",
-  };
-  menuItems.push(newItem);
-  saveDB();
-  res.status(201).json(newItem);
+  });
+  res.status(201).json({ ...item.toObject(), id: item._id });
 });
 
-app.get("/api/menu/:restaurantId", (req, res) => {
-  const items = menuItems.filter((m) => String(m.restaurantId) === String(req.params.restaurantId));
-  res.json(items);
+app.get("/api/menu/:restaurantId", async (req, res) => {
+  const items = await MenuItem.find({ restaurantId: String(req.params.restaurantId) });
+  res.json(items.map((i) => ({ ...i.toObject(), id: i._id })));
 });
 
-// 5. Table & QR Code APIs
-app.post("/api/tables", (req, res) => {
+// 4. Table & QR Code APIs
+app.post("/api/tables", async (req, res) => {
   const { restaurantId, tableNumber } = req.body;
-  const newTable = {
-    id: Date.now().toString(),
-    restaurantId: String(restaurantId),
-    tableNumber,
-  };
-  tables.push(newTable);
-  saveDB();
-  res.status(201).json(newTable);
+  const table = await Table.create({ restaurantId: String(restaurantId), tableNumber });
+  res.status(201).json({ ...table.toObject(), id: table._id });
 });
 
-app.get("/api/tables/:restaurantId", (req, res) => {
-  const resTables = tables.filter((t) => String(t.restaurantId) === String(req.params.restaurantId));
-  res.json(resTables);
+app.get("/api/tables/:restaurantId", async (req, res) => {
+  const resTables = await Table.find({ restaurantId: String(req.params.restaurantId) });
+  res.json(resTables.map((t) => ({ ...t.toObject(), id: t._id })));
 });
 
-// 6. Customer Orders & Kitchen Status APIs
-app.post("/api/orders", (req, res) => {
+// 5. Customer Orders & Kitchen Status APIs
+app.post("/api/orders", async (req, res) => {
   const { restaurantId, tableNumber, items, totalAmount } = req.body;
-  const newOrder = {
-    id: Date.now().toString(),
+  const order = await Order.create({
     restaurantId: String(restaurantId),
     tableNumber,
     items,
     totalAmount,
     status: "Pending",
-    time: new Date().toLocaleTimeString(),
-  };
-  orders.unshift(newOrder);
-  saveDB();
-  res.status(201).json(newOrder);
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+  });
+  res.status(201).json({ ...order.toObject(), id: order._id });
 });
 
-app.get("/api/orders/:restaurantId", (req, res) => {
-  const resOrders = orders.filter((o) => String(o.restaurantId) === String(req.params.restaurantId));
-  res.json(resOrders);
+app.get("/api/orders/:restaurantId", async (req, res) => {
+  const resOrders = await Order.find({ restaurantId: String(req.params.restaurantId) }).sort({ createdAt: -1 });
+  res.json(resOrders.map((o) => ({ ...o.toObject(), id: o._id })));
 });
 
-app.put("/api/orders/:orderId/status", (req, res) => {
-  const order = orders.find((o) => String(o.id) === String(req.params.orderId));
-  if (order) {
-    order.status = req.body.status;
-    saveDB();
-  }
-  res.json(order || {});
+app.put("/api/orders/:orderId/status", async (req, res) => {
+  const order = await Order.findByIdAndUpdate(req.params.orderId, { status: req.body.status }, { new: true });
+  res.json(order ? { ...order.toObject(), id: order._id } : {});
 });
 
+// Serve React Frontend
 app.use(express.static(path.join(__dirname, "../client/dist")));
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, "../client/dist/index.html"));
@@ -165,5 +147,5 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`QRIVO Server running on http://localhost:${PORT}`);
+  console.log(`QRIVO Server running on port ${PORT}`);
 });
