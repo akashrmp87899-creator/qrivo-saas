@@ -29,9 +29,7 @@ const menuItems = db.menuItems;
 const tables = db.tables;
 const orders = db.orders;
 
-app.get("/", (req, res) => {
-  res.json({ message: "Welcome to QRIVO Restaurant SaaS API!" });
-});
+
 
 // 1. Restaurant Registration
 app.post("/api/auth/register", async (req, res) => {
