@@ -1,0 +1,65 @@
+{
+  "restaurants": [
+    {
+      "id": "1798300421894",
+      "restaurantName": "Spice Villa",
+      "ownerName": "Akash Sinha",
+      "email": "akashrmp87899@gmail.com",
+      "password": "$2b$10$BSOAN4k4nh3BpUkFWHm7EeMZ718yejXDAiJqIiTAZSQCCJ.r25EUq"
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "1798300470054",
+      "restaurantId": "1798300421894",
+      "itemName": "Chicken Gravy",
+      "price": 100,
+      "category": "Main Course"
+    }
+  ],
+  "tables": [
+    {
+      "id": "1798300482707",
+      "restaurantId": "1798300421894",
+      "tableNumber": "Table 01"
+    }
+  ],
+  "orders": [
+    {
+      "id": "1798300728700",
+      "restaurantId": "1798300421894",
+      "tableNumber": "Table 01",
+      "items": [
+        {
+          "id": "1798300470054",
+          "restaurantId": "1798300421894",
+          "itemName": "Chicken Gravy",
+          "price": 100,
+          "category": "Main Course",
+          "qty": 1
+        }
+      ],
+      "totalAmount": 100,
+      "status": "Pending",
+      "time": "9:28:48 PM"
+    },
+    {
+      "id": "1798300488441",
+      "restaurantId": "1798300421894",
+      "tableNumber": "Table 01",
+      "items": [
+        {
+          "id": "1798300470054",
+          "restaurantId": "1798300421894",
+          "itemName": "Chicken Gravy",
+          "price": 100,
+          "category": "Main Course",
+          "qty": 1
+        }
+      ],
+      "totalAmount": 100,
+      "status": "Served",
+      "time": "9:24:48 PM"
+    }
+  ]
+}
