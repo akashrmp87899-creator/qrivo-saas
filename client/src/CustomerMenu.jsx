@@ -1,18 +1,37 @@
 
 
+
 const getFoodImg = (name) => {
   const n = (name || "").toLowerCase();
-  let bg = "#1e3a8a", emoji = "🍽️", tag = "SPECIAL";
-  if (n.includes("paneer")) { bg = "#b45309"; emoji = "🧆"; tag = "PANEER"; }
-  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { bg = "#991b1b"; emoji = "🍗"; tag = "NON-VEG"; }
-  else if (n.includes("water") || n.includes("drink") || n.includes("juice")) { bg = "#0369a1"; emoji = "🥤"; tag = "DRINK"; }
-  else if (n.includes("biryani") || n.includes("rice")) { bg = "#854d0e"; emoji = "🍛"; tag = "BIRYANI"; }
-  else if (n.includes("pizza")) { bg = "#c2410c"; emoji = "🍕"; tag = "PIZZA"; }
-  else if (n.includes("burger")) { bg = "#a16207"; emoji = "🍔"; tag = "BURGER"; }
-  else if (n.includes("dosa") || n.includes("idli")) { bg = "#047857"; emoji = "🥞"; tag = "SOUTH"; }
-  else if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) { bg = "#78350f"; emoji = "☕"; tag = "HOT"; }
-  const svg = `<svg xmlns="http://w3.org" width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="160" height="160" rx="24" fill="url(#g)"/><text x="80" y="92" font-size="68" text-anchor="middle">${emoji}</text><text x="80" y="138" font-size="16" font-family="sans-serif" font-weight="bold" fill="#ffcc00" text-anchor="middle">${tag}</text></svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  let c1 = "#1e3a8a", emoji = "🍽️", tag = "SPECIAL";
+  if (n.includes("paneer")) { c1 = "#b45309"; emoji = "🧆"; tag = "PANEER"; }
+  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { c1 = "#991b1b"; emoji = "🍗"; tag = "NON-VEG"; }
+  else if (n.includes("water") || n.includes("drink") || n.includes("juice")) { c1 = "#0369a1"; emoji = "🥤"; tag = "DRINK"; }
+  else if (n.includes("biryani") || n.includes("rice")) { c1 = "#854d0e"; emoji = "🍛"; tag = "BIRYANI"; }
+  else if (n.includes("pizza")) { c1 = "#c2410c"; emoji = "🍕"; tag = "PIZZA"; }
+  else if (n.includes("burger")) { c1 = "#a16207"; emoji = "🍔"; tag = "BURGER"; }
+  else if (n.includes("dosa") || n.includes("idli")) { c1 = "#047857"; emoji = "🥞"; tag = "SOUTH"; }
+  else if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) { c1 = "#78350f"; emoji = "☕"; tag = "HOT"; }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 160;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  const grad = ctx.createLinearGradient(0, 0, 160, 160);
+  grad.addColorStop(0, c1);
+  grad.addColorStop(1, "#0f172a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 160, 160);
+
+  ctx.font = "68px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(emoji, 80, 74);
+
+  ctx.font = "bold 17px sans-serif";
+  ctx.fillStyle = "#ffcc00";
+  ctx.fillText(tag, 80, 134);
+  return canvas.toDataURL("image/png");
 };
 
 import { useState, useEffect } from "react";
