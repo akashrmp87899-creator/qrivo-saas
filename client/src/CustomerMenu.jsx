@@ -1,3 +1,18 @@
+
+const getSmartFoodPic = (name) => {
+  const n = (name || "").toLowerCase();
+  const base = ["https:/", "upload.wikimedia.org", "wikipedia", "commons", "thumb", ""].join("/");
+  if (n.includes("paneer")) return base + "5/5a/Matar_paneer.jpg/320px-Matar_paneer.jpg";
+  if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) return base + "3/3c/Chicken_makhani.jpg/320px-Chicken_makhani.jpg";
+  if (n.includes("water") || n.includes("drink") || n.includes("juice") || n.includes("cola")) return base + "e/e4/Glass_of_water.jpg/320px-Glass_of_water.jpg";
+  if (n.includes("biryani") || n.includes("rice")) return base + "c/cf/Biryani_Home.jpg/320px-Biryani_Home.jpg";
+  if (n.includes("pizza")) return base + "a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg/320px-Eq_it-na_pizza-margherita_sep2005_sml.jpg";
+  if (n.includes("burger")) return base + "0/0b/RedDot_Burger.jpg/320px-RedDot_Burger.jpg";
+  if (n.includes("dosa") || n.includes("idli")) return base + "8/8f/Rava_Dosa.jpg/320px-Rava_Dosa.jpg";
+  if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) return base + "4/45/A_small_cup_of_coffee.JPG/320px-A_small_cup_of_coffee.JPG";
+  return base + "6/6d/Good_Food_Display_-_NCI_Visuals_Online.jpg/320px-Good_Food_Display_-_NCI_Visuals_Online.jpg";
+};
+
 import { useState, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -140,8 +155,8 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
           menu.map((item) => (
             <div key={item.id} style={{background:"#1e293b",border:"1px solid #334155",padding:"16px",borderRadius:"14px",margin:"12px 16px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div>
-                <div style={{display:"flex",alignItems:"center",gap:"12px"}}><img src={["https:/", "loremflickr.com", "200", "200", ""].join("/") + encodeURIComponent((item.itemName || "food").split(" ")[0]) + ",dish"} alt=<div style={{display:"flex",alignItems:"center",gap:"14px"}}><img src={getFoodPic(item.itemName)} onError={(e)=>{e.target.src="https://pexels.com"}} alt={item.itemName} style={{width:"72px",height:"72px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><span>{item.itemName}</span></div> style={{width:"76px",height:"76px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><div><span style={{fontSize:"11px",background:"#0f172a",color:"#ffcc00",padding:"2px 8px",borderRadius:"6px",fontWeight:"bold"}}>{item.category}</span>
-                <div style={{display:"flex",alignItems:"center",gap:"14px",margin:"8px 0"}}><img src={"https://loremflickr.com" + encodeURIComponent((item.itemName || "food").split(" ")[0]) + ",dish"} onError={(e)=>{e.target.src="https://pexels.com"}} alt={item.itemName} style={{width:"72px",height:"72px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><h3 style={{margin:0,fontSize:"18px",fontWeight:"bold"}}>{item.itemName}</h3></div>
+                <div style={{display:"flex",alignItems:"center",gap:"12px"}}><img src={getSmartFoodPic(typeof m !== "undefined" ? m.itemName : item.itemName)} alt=<div style={{display:"flex",alignItems:"center",gap:"14px"}}><img src={getFoodPic(item.itemName)} onError={(e)=>{e.target.src="https://pexels.com"}} alt={item.itemName} style={{width:"72px",height:"72px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><span>{item.itemName}</span></div> style={{width:"76px",height:"76px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><div><span style={{fontSize:"11px",background:"#0f172a",color:"#ffcc00",padding:"2px 8px",borderRadius:"6px",fontWeight:"bold"}}>{item.category}</span>
+                <div style={{display:"flex",alignItems:"center",gap:"14px",margin:"8px 0"}}><img src={getSmartFoodPic(typeof m !== "undefined" ? m.itemName : item.itemName)} onError={(e)=>{e.target.src="https://pexels.com"}} alt={item.itemName} style={{width:"72px",height:"72px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><h3 style={{margin:0,fontSize:"18px",fontWeight:"bold"}}>{item.itemName}</h3></div>
                 <p className="text-emerald-400 font-bold">₹{item.price}</p>
               </div>
               <div className="flex items-center gap-2">
