@@ -140,7 +140,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
 
   if (orderPlaced) {
     return (
-      <div style={{minHeight:"100vh",backgroundColor: "#060913", backgroundImage: menuData?.bgImageUrl ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.90)), url(" + menuData.bgImageUrl + ")" : "radial-gradient(circle at top center, " + (menuData?.themeColor || "#f5b942") + "25, transparent 50%), linear-gradient(180deg, #090d1a 0%, #04060c 100%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed",color:"#fff",padding:"24px",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"system-ui"}}>
+      <div style={{minHeight:"100vh",backgroundColor: "#060913", backgroundImage: "radial-gradient(circle at top center, rgba(245,185,66,0.18), transparent 50%), linear-gradient(180deg, #090d1a 0%, #04060c 100%)",color:"#fff",padding:"24px",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"system-ui"}}>
         <div className="bg-slate-900 border border-emerald-500/40 p-6 rounded-2xl max-w-md w-full text-center">
           <div className="text-4xl mb-2">✅</div>
           <h2 className="text-2xl font-bold text-emerald-400">Order Sent to Kitchen!</h2>
@@ -175,7 +175,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
   }
 
   return (
-    <div style={{minHeight:"100vh",backgroundColor: "#060913", backgroundImage: menuData?.bgImageUrl ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.90)), url(" + menuData.bgImageUrl + ")" : "radial-gradient(circle at top center, " + (menuData?.themeColor || "#f5b942") + "25, transparent 50%), linear-gradient(180deg, #090d1a 0%, #04060c 100%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed",color:"#fff",paddingBottom:"180px",fontFamily:"system-ui"}}>
+    <div style={{minHeight:"100vh",backgroundColor: "#060913", backgroundImage: "radial-gradient(circle at top center, rgba(245,185,66,0.18), transparent 50%), linear-gradient(180deg, #090d1a 0%, #04060c 100%)",color:"#fff",paddingBottom:"180px",fontFamily:"system-ui"}}>
       <div style={{background:"#1e293b",borderBottom:"1px solid #334155",padding:"16px 20px"}}>
         <h1 style={{color:"#f5b942",fontSize:"22px",fontWeight:"900",margin:0}}>{restaurantInfo.restaurantName}</h1>
         <p className="text-xs text-slate-400">
