@@ -73,7 +73,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
 
   if (orderPlaced) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white p-6 flex items-center justify-center">
+      <div style={{minHeight:"100vh",background:"#0f172a",color:"#fff",padding:"24px",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"system-ui"}}>
         <div className="bg-slate-900 border border-emerald-500/40 p-6 rounded-2xl max-w-md w-full text-center">
           <div className="text-4xl mb-2">✅</div>
           <h2 className="text-2xl font-bold text-emerald-400">Order Sent to Kitchen!</h2>
@@ -108,9 +108,9 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white pb-48">
-      <div className="bg-slate-900 border-b border-slate-800 p-4 sticky top-0 z-10">
-        <h1 className="text-xl font-black text-amber-400">{restaurantInfo.restaurantName}</h1>
+    <div style={{minHeight:"100vh",background:"#0f172a",color:"#fff",paddingBottom:"180px",fontFamily:"system-ui"}}>
+      <div style={{background:"#1e293b",borderBottom:"1px solid #334155",padding:"16px 20px"}}>
+        <h1 style={{color:"#ffcc00",fontSize:"22px",fontWeight:"900",margin:0}}>{restaurantInfo.restaurantName}</h1>
         <p className="text-xs text-slate-400">
           Ordering for: <span className="text-white font-bold">{tableNumber}</span>
         </p>
@@ -121,7 +121,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
           <p className="text-center text-slate-500 py-12">Menu is empty right now.</p>
         ) : (
           menu.map((item) => (
-            <div key={item.id} className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex justify-between items-center">
+            <div key={item.id} style={{background:"#1e293b",border:"1px solid #334155",padding:"16px",borderRadius:"14px",margin:"12px 16px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div>
                 <span className="text-[11px] bg-slate-800 text-amber-400 px-2 py-0.5 rounded">{item.category}</span>
                 <h3 className="font-bold text-base mt-1">{item.itemName}</h3>
@@ -137,7 +137,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
                 ) : (
                   <button
                     onClick={() => addItem(item)}
-                    className="bg-amber-500 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-sm"
+                    style={{background:"#ffcc00",color:"#000",fontWeight:"bold",padding:"8px 16px",borderRadius:"8px",border:"none",cursor:"pointer"}}
                   >
                     + Add
                   </button>
@@ -149,7 +149,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
       </div>
 
       {cartItems.length > 0 && (
-        <div className="fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 p-4 z-20">
+        <div style={{position:"fixed",bottom:0,left:0,right:0,background:"#1e293b",borderTop:"1px solid #334155",padding:"16px"}}>
           <div className="max-w-lg mx-auto space-y-3">
             {showUpiBox && restaurantInfo.upiId ? (
               <div className="bg-slate-950 border border-amber-500/40 p-4 rounded-2xl text-center space-y-3">
