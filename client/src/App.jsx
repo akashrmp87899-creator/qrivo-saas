@@ -426,7 +426,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                 <option value="Starters">Starters</option>
                 <option value="Main Course">Main Course</option>
                 <option value="Drinks">Drinks</option>
-              </select><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{marginLeft:"8px",background:"#ffcc00",color:"#000",fontWeight:"bold",padding:"6px 10px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"12px"}}>🧾 Print Bill</button>
+              </select>
               <button type="submit" style={btn}>+ Add</button>
             </form>
             <div style={grid}>
