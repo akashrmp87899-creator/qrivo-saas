@@ -3,7 +3,7 @@ const downloadQrCard = (tableObj, resName) => {
   const svgEl = document.getElementById("qr-svg-" + tableObj.id);
   if (!svgEl) return alert("QR not ready");
   
-  const img = new Image();
+  const img = new Image(); img.crossOrigin = "anonymous";
   img.onload = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 500;
@@ -51,7 +51,7 @@ const downloadQrCard = (tableObj, resName) => {
     a.href = canvas.toDataURL("image/png");
     a.click();
   };
-  if (qrEl.tagName.toLowerCase() === "canvas") { img.src = qrEl.toDataURL("image/png"); } else if (qrEl.tagName.toLowerCase() === "img") { img.src = qrEl.src; } else { const s = new XMLSerializer().serializeToString(qrEl); img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(s))); }
+  if (qrEl.tagName.toLowerCase() === "canvas") { img.src = qrEl.toDataURL("image/png"); } else if (qrEl.tagName.toLowerCase() === "img") { img.src = qrEl.src + (qrEl.src.includes("?") ? "&" : "?") + "t=" + Date.now(); } else { const s = new XMLSerializer().serializeToString(qrEl); img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(s))); }
 };
 
 
