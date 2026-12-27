@@ -1,4 +1,25 @@
 
+const sendWhatsAppBill = (order, resName) => {
+  const rawPhone = prompt("Enter Customer WhatsApp Number (10 digits):");
+  if (!rawPhone) return;
+  const digits = rawPhone.replace(/\D/g, "");
+  const phone = digits.length === 10 ? "91" + digits : digits;
+  const itemsText = (order.items || [])
+    .map((i) => "• " + i.itemName + " x" + i.qty + " = ₹" + (i.price * i.qty))
+    .join("\n");
+  const msg =
+    "*" + (resName || "QRIVO RESTAURANT").toUpperCase() + "*\n" +
+    "Digital Bill Receipt (" + order.tableNumber + ")\n" +
+    "--------------------------\n" +
+    itemsText + "\n" +
+    "--------------------------\n" +
+    "*Total Amount: ₹" + order.totalAmount + "*\n" +
+    "Payment: " + (order.paymentMethod || "Cash") + "\n\n" +
+    "Thank you for dining with us! 🙏\n_Powered by QRIVO_";
+  window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+};
+
+
 const playOrderBell = () => {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -406,7 +427,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                   <div key={o.id} style={card}>
                     <strong style={{ color: "#ffcc00" }}>{o.tableNumber}</strong> — <span>{o.status}</span>
                     <div style={{ margin: "10px 0" }}>{o.items.map((i, idx) => <div key={idx}>{i.itemName} × {i.qty}</div>)}</div>
-                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p><div style={{marginTop:"8px"}}><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{background:"#334155",color:"#ffcc00",border:"1px solid #ffcc00",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",cursor:"pointer",fontSize:"12px"}}>Print Bill</button></div>
+                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p><div style={{marginTop:"8px"}}><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{background:"#334155",color:"#ffcc00",border:"1px solid #ffcc00",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",cursor:"pointer",fontSize:"12px"}}>Print Bill</button><button onClick={() => sendWhatsAppBill(o, user?.restaurantName)} style={{marginLeft:"8px",background:"#22c55e",color:"#000",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"12px"}}>WhatsApp Bill</button></div>
                     {o.status === "Pending" && <button onClick={() => setStatus(o.id, "Preparing")} style={btn}>Start Preparing</button>}
                     {o.status === "Preparing" && <button onClick={() => setStatus(o.id, "Served")} style={{ ...btn, background: "#4ade80" }}>Mark Served</button>}
                   </div>
