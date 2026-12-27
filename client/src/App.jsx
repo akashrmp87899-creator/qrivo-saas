@@ -73,7 +73,8 @@ const getFoodImg = (name) => {
   else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { topCol = "#dc2626"; botCol = "#2b0909"; tag = "NON-VEG"; dishType = "chicken"; }
   else if (n.includes("pizza")) { topCol = "#ea580c"; botCol = "#2b0d03"; tag = "PIZZA"; dishType = "pizza"; }
   else if (n.includes("roll") || n.includes("egg")) { topCol = "#ca8a04"; botCol = "#261802"; tag = "ROLL"; dishType = "roll"; }
-  else if (n.includes("water") || n.includes("drink") || n.includes("cola") || n.includes("juice")) { topCol = "#0891b2"; botCol = "#061e26"; tag = "DRINK"; dishType = "drink"; }
+  else if (n.includes("water")) { topCol = "#0284c7"; botCol = "#081c2e"; tag = "WATER"; dishType = "water"; }
+  else if (n.includes("drink") || n.includes("cola") || n.includes("pepsi") || n.includes("coke") || n.includes("sprite")) { topCol = "#dc2626"; botCol = "#260808"; tag = "COLD DRINK"; dishType = "colddrink"; }
 
   const bg = ctx.createRadialGradient(120, 90, 15, 120, 120, 150);
   bg.addColorStop(0, topCol);
