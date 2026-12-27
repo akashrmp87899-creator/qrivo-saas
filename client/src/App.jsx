@@ -153,15 +153,34 @@ const getFoodImg = (name) => {
     ctx.beginPath(); ctx.ellipse(74, 113, 10, 17, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#22c55e";
     ctx.beginPath(); ctx.arc(72, 108, 6, 0, Math.PI * 2); ctx.fill();
-  } else if (dishType === "drink") {
-    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 6; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(126, 95); ctx.lineTo(156, 42); ctx.stroke();
-    const dg = ctx.createLinearGradient(90, 68, 150, 145);
-    dg.addColorStop(0, "rgba(125,211,252,0.95)"); dg.addColorStop(1, "rgba(2,132,199,0.9)");
-    ctx.fillStyle = dg;
-    ctx.beginPath(); ctx.moveTo(90, 68); ctx.lineTo(150, 68); ctx.lineTo(140, 145); ctx.lineTo(100, 145); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.fillRect(102, 76, 14, 14); ctx.fillRect(122, 86, 14, 14);
+  } else if (dishType === "water") {
+    // 3D Crystal Mineral Water Bottle
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.roundRect(108, 46, 24, 10, 3); ctx.fill();
+    const wg = ctx.createLinearGradient(96, 56, 144, 146);
+    wg.addColorStop(0, "rgba(186,230,253,0.95)"); wg.addColorStop(1, "rgba(14,165,233,0.9)");
+    ctx.fillStyle = wg;
+    ctx.beginPath(); ctx.roundRect(96, 66, 48, 80, 12); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(108, 56); ctx.lineTo(132, 56); ctx.lineTo(142, 68); ctx.lineTo(98, 68); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#0369a1"; ctx.fillRect(96, 94, 48, 22);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("PURE H2O", 120, 109);
+  } else if (dishType === "colddrink") {
+    // 3D Chilled Cola Bottle with Fizz Bubbles & Straw
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(120, 52); ctx.lineTo(148, 28); ctx.stroke();
+    ctx.fillStyle = "#ef4444"; ctx.fillRect(110, 46, 20, 9);
+    const cg = ctx.createLinearGradient(96, 55, 144, 146);
+    cg.addColorStop(0, "#b91c1c"); cg.addColorStop(0.5, "#450a0a"); cg.addColorStop(1, "#1c0505");
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.roundRect(96, 70, 48, 76, 14); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(110, 55); ctx.lineTo(130, 55); ctx.lineTo(140, 72); ctx.lineTo(100, 72); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#dc2626"; ctx.fillRect(96, 94, 48, 22);
+    ctx.fillStyle = "#ffcc00"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("CHILLED", 120, 109);
+    // Fizz bubbles
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    [[108, 82, 3], [130, 86, 2.5], [114, 126, 3], [128, 132, 2.5]].forEach(([bx, by, br]) => {
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    });
   } else {
     const bg2 = ctx.createLinearGradient(75, 95, 165, 145);
     bg2.addColorStop(0, "#f59e0b"); bg2.addColorStop(1, "#78350f");
