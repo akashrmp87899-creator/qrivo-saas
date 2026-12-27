@@ -1,36 +1,67 @@
 
 
 
+
 const getFoodImg = (name) => {
   const n = (name || "").toLowerCase();
-  let c1 = "#1e3a8a", emoji = "🍽️", tag = "SPECIAL";
-  if (n.includes("paneer")) { c1 = "#b45309"; emoji = "🧆"; tag = "PANEER"; }
-  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { c1 = "#991b1b"; emoji = "🍗"; tag = "NON-VEG"; }
-  else if (n.includes("water") || n.includes("drink") || n.includes("juice")) { c1 = "#0369a1"; emoji = "🥤"; tag = "DRINK"; }
-  else if (n.includes("biryani") || n.includes("rice")) { c1 = "#854d0e"; emoji = "🍛"; tag = "BIRYANI"; }
-  else if (n.includes("pizza")) { c1 = "#c2410c"; emoji = "🍕"; tag = "PIZZA"; }
-  else if (n.includes("burger")) { c1 = "#a16207"; emoji = "🍔"; tag = "BURGER"; }
-  else if (n.includes("dosa") || n.includes("idli")) { c1 = "#047857"; emoji = "🥞"; tag = "SOUTH"; }
-  else if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) { c1 = "#78350f"; emoji = "☕"; tag = "HOT"; }
-
   const canvas = document.createElement("canvas");
   canvas.width = 160;
   canvas.height = 160;
   const ctx = canvas.getContext("2d");
+
+  let c1 = "#1e3a8a", tag = "SPECIAL";
+  if (n.includes("paneer")) { c1 = "#b45309"; tag = "PANEER"; }
+  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { c1 = "#991b1b"; tag = "NON-VEG"; }
+  else if (n.includes("water") || n.includes("drink") || n.includes("juice")) { c1 = "#0369a1"; tag = "DRINK"; }
+  else if (n.includes("biryani") || n.includes("rice")) { c1 = "#854d0e"; tag = "BIRYANI"; }
+
   const grad = ctx.createLinearGradient(0, 0, 160, 160);
   grad.addColorStop(0, c1);
   grad.addColorStop(1, "#0f172a");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 160, 160);
 
-  ctx.font = "68px serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(emoji, 80, 74);
+  // Plate base
+  ctx.beginPath();
+  ctx.ellipse(80, 96, 48, 16, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.fill();
 
-  ctx.font = "bold 17px sans-serif";
+  if (tag === "PANEER") {
+    // Skewer & Golden Paneer Cubes
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(35, 95); ctx.lineTo(125, 45); ctx.stroke();
+    [[55, 82, "#f59e0b"], [78, 69, "#ef4444"], [100, 57, "#fbbf24"]].forEach(([x, y, col]) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(x - 12, y - 12, 24, 24);
+    });
+  } else if (tag === "DRINK") {
+    // Cold Glass & Straw
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(85, 65); ctx.lineTo(105, 32); ctx.stroke();
+    ctx.fillStyle = "rgba(186,230,253,0.85)";
+    ctx.beginPath(); ctx.moveTo(60, 50); ctx.lineTo(100, 50); ctx.lineTo(94, 102); ctx.lineTo(66, 102); ctx.closePath(); ctx.fill();
+  } else if (tag === "NON-VEG") {
+    // Chicken Drumstick
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(92, 58, 22, 8);
+    ctx.beginPath(); ctx.arc(114, 58, 6, 0, Math.PI * 2); ctx.arc(114, 66, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ea580c";
+    ctx.beginPath(); ctx.ellipse(74, 72, 26, 18, -0.3, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Chef Bowl & Steam
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.arc(80, 76, 30, 0, Math.PI); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(68, 56); ctx.lineTo(68, 42); ctx.moveTo(80, 54); ctx.lineTo(80, 38); ctx.moveTo(92, 56); ctx.lineTo(92, 42); ctx.stroke();
+  }
+
+  ctx.font = "bold 16px sans-serif";
   ctx.fillStyle = "#ffcc00";
-  ctx.fillText(tag, 80, 134);
+  ctx.textAlign = "center";
+  ctx.fillText(tag, 80, 140);
   return canvas.toDataURL("image/png");
 };
 
