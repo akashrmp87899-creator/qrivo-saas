@@ -1,3 +1,30 @@
+
+const playOrderBell = () => {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1174.66].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.18);
+      osc.stop(ctx.currentTime + i * 0.18 + 0.65);
+    });
+  } catch (e) {}
+};
+
+const printThermalBill = (order, resName) => {
+  const win = window.open("", "_blank", "width=340,height=550");
+  if (!win) return alert("Allow popups to print bill");
+  const rows = (order.items || []).map(i => `<tr><td>${i.itemName} x${i.qty}</td><td style="text-align:right">₹${i.price * i.qty}</td></tr>`).join("");
+  win.document.write(`<html><head><title>Bill - ${order.tableNumber}</title><style>body{font-family:monospace;width:280px;margin:10px auto;color:#000}h2,p{text-align:center;margin:4px 0}table{width:100%;border-top:1px dashed #000;border-bottom:1px dashed #000;margin:10px 0;padding:6px 0}td{padding:3px 0;font-size:13px}.tot{font-weight:bold;font-size:15px}</style></head><body><h2>${(resName || "QRIVO RESTAURANT").toUpperCase()}</h2><p>Table: <b>${order.tableNumber}</b></p><p>${new Date().toLocaleString()}</p><table>${rows}</table><p class="tot">TOTAL: ₹${order.totalAmount}</p><p>Payment: ${order.paymentMethod || "Cash"}</p><p style="margin-top:12px;font-size:11px">Thank You! Visit Again<br/>Powered by QRIVO</p><script>window.onload=function(){window.print();}</script></body></html>`);
+  win.document.close();
+};
+
 import QRCode from "qrcode";
 
 const downloadQrCard = (tableObj, resName) => {
@@ -367,7 +394,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
           <button onClick={() => setTab("orders")} style={tab === "orders" ? btn : tabBtn}>Live Orders ({orders.length})</button>
           <button onClick={() => setTab("menu")} style={tab === "menu" ? btn : tabBtn}>Menu ({menuList.length})</button>
           <button onClick={() => setTab("tables")} style={tab === "tables" ? btn : tabBtn}>Tables & QR ({tableList.length})</button>
-          <button onClick={() => { const u = prompt("Enter Restaurant UPI ID (e.g. name@okaxis):"); if(u) fetch("/api/restaurant/" + (typeof user !== "undefined" ? user.id : restaurant.id) + "/upi", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({upiId:u})}).then(()=>alert("UPI Payment ID Saved!")); }} style={{background:"#10b981", color:"#000", fontWeight:"bold", padding:"10px 16px", borderRadius:"10px", border:"none", cursor:"pointer"}}>Set UPI Payment</button>
+          <button onClick={() => { const u = prompt("Enter Restaurant UPI ID (e.g. name@okaxis):"); if(u) fetch("/api/restaurant/" + (typeof user !== "undefined" ? user.id : restaurant.id) + "/upi", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({upiId:u})}).then(()=>alert("UPI Payment ID Saved!")); }} style={{background:"#10b981", color:"#000", fontWeight:"bold", padding:"10px 16px", borderRadius:"10px", border:"none", cursor:"pointer"}}>Set UPI Payment</button><button onClick={playOrderBell} style={{background:"#3b82f6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🔔 Test Bell</button>
         </div>
 
         {tab === "orders" && (
@@ -399,7 +426,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                 <option value="Starters">Starters</option>
                 <option value="Main Course">Main Course</option>
                 <option value="Drinks">Drinks</option>
-              </select>
+              </select><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{marginLeft:"8px",background:"#ffcc00",color:"#000",fontWeight:"bold",padding:"6px 10px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"12px"}}>🧾 Print Bill</button>
               <button type="submit" style={btn}>+ Add</button>
             </form>
             <div style={grid}>
