@@ -2,7 +2,7 @@
 const downloadQrCard = (tableObj, resName) => {
   const svgEl = document.getElementById("qr-svg-" + tableObj.id);
   if (!svgEl) return alert("QR not ready");
-  const svgData = new XMLSerializer().serializeToString(svgEl);
+  
   const img = new Image();
   img.onload = () => {
     const canvas = document.createElement("canvas");
@@ -51,7 +51,7 @@ const downloadQrCard = (tableObj, resName) => {
     a.href = canvas.toDataURL("image/png");
     a.click();
   };
-  img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+  if (qrEl.tagName.toLowerCase() === "canvas") { img.src = qrEl.toDataURL("image/png"); } else if (qrEl.tagName.toLowerCase() === "img") { img.src = qrEl.src; } else { const s = new XMLSerializer().serializeToString(qrEl); img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(s))); }
 };
 
 
@@ -342,8 +342,8 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                       <a href={liveLink} target="_blank" rel="noreferrer" style={{ color: "#ffcc00", fontSize: "13px" }}>
                         Open Customer Menu ↗️
                       </a><br/><button onClick={(e) => {
-    const svgEl = e.target.closest("div").querySelector("svg");
-    if (!svgEl) return alert("QR not found");
+    const qrEl = e.target.closest("div").querySelector("canvas, img, svg");
+    if (!qrEl) return alert("QR not found");
     const svgData = new XMLSerializer().serializeToString(svgEl);
     const img = new Image();
     img.onload = () => {
