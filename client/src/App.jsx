@@ -12,10 +12,10 @@ const openBrandModal = () => {
   wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
   wrap.innerHTML = `
     <div style="background:#0f172a;border:2px solid #8b5cf6;border-radius:16px;padding:22px;max-width:380px;width:100%;color:#fff;font-family:sans-serif;">
-      <h3 style="margin:0 0 14px 0;color:#ffcc00;text-align:center;">🎨 Restaurant Brand & Gallery</h3>
+      <h3 style="margin:0 0 14px 0;color:#f5b942;text-align:center;">🎨 Restaurant Brand & Gallery</h3>
       <label style="font-size:12px;color:#94a3b8;">1. Theme Color:</label>
       <div style="display:flex;gap:8px;margin:6px 0 14px 0;">
-        <button type="button" data-c="#ffcc00" style="flex:1;padding:8px;border-radius:8px;border:none;background:#ffcc00;color:#000;font-weight:bold;cursor:pointer;">Gold</button>
+        <button type="button" data-c="#f5b942" style="flex:1;padding:8px;border-radius:8px;border:none;background:#f5b942;color:#000;font-weight:bold;cursor:pointer;">Gold</button>
         <button type="button" data-c="#10b981" style="flex:1;padding:8px;border-radius:8px;border:none;background:#10b981;color:#000;font-weight:bold;cursor:pointer;">Green</button>
         <button type="button" data-c="#f43f5e" style="flex:1;padding:8px;border-radius:8px;border:none;background:#f43f5e;color:#fff;font-weight:bold;cursor:pointer;">Red</button>
         <button type="button" data-c="#38bdf8" style="flex:1;padding:8px;border-radius:8px;border:none;background:#38bdf8;color:#000;font-weight:bold;cursor:pointer;">Blue</button>
@@ -513,7 +513,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                   <div key={o.id} style={card}>
                     <strong style={{ color: getActiveBrandColor() }}>{o.tableNumber}</strong> — <span>{o.status}</span>
                     <div style={{ margin: "10px 0" }}>{o.items.map((i, idx) => <div key={idx}>{i.itemName} × {i.qty}</div>)}</div>
-                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p><div style={{marginTop:"8px"}}><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{background:"#334155",color:getActiveBrandColor(),border:"1px solid #ffcc00",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",cursor:"pointer",fontSize:"12px"}}>Print Bill</button><button onClick={() => sendWhatsAppBill(o, user?.restaurantName)} style={{marginLeft:"8px",background:"#22c55e",color:"#000",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"12px"}}>WhatsApp Bill</button></div>
+                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p><div style={{marginTop:"8px"}}><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{background:"#334155",color:getActiveBrandColor(),border:"1px solid #f5b942",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",cursor:"pointer",fontSize:"12px"}}>Print Bill</button><button onClick={() => sendWhatsAppBill(o, user?.restaurantName)} style={{marginLeft:"8px",background:"#22c55e",color:"#000",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"12px"}}>WhatsApp Bill</button></div>
                     {o.status === "Pending" && <button onClick={() => setStatus(o.id, "Preparing")} style={btn}>Start Preparing</button>}
                     {o.status === "Preparing" && <button onClick={() => setStatus(o.id, "Served")} style={{ ...btn, background: "#4ade80" }}>Mark Served</button>}
                   </div>
@@ -540,7 +540,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
               {menuList.map((m) => (
                 <div key={m.id} style={card}>
                   <small style={{ color: getActiveBrandColor() }}>{m.category}</small>
-                  <h3><div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"8px",margin:"6px 0"}}><img src={getFoodImg(m.itemName)} alt={m.itemName} style={{width:"76px",height:"76px",borderRadius:"14px",objectFit:"cover",border:"2px solid #ffcc00"}} /><span>{m.itemName}</span></div></h3>
+                  <h3><div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"8px",margin:"6px 0"}}><img src={getFoodImg(m.itemName)} alt={m.itemName} style={{width:"76px",height:"76px",borderRadius:"14px",objectFit:"cover",border:"2px solid #f5b942"}} /><span>{m.itemName}</span></div></h3>
                   <p>₹{m.price}</p>
                 </div>
               ))}
@@ -610,8 +610,8 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   );
 }
 
-const inp = { padding: "12px", borderRadius: "8px", border: "1px solid #334155", backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: getActiveBrandColor(), color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
-const tabBtn = { padding: "10px 18px", borderRadius: "8px", border: "1px solid #334155", background: "#1e293b", color: "white", cursor: "pointer" };
+const inp = { padding: "12px", borderRadius: "8px", border: "1.5px solid rgba(245, 185, 66, 0.55)", boxShadow: "0 12px 35px rgba(0, 0, 0, 0.65)", backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: getActiveBrandColor(), color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
+const tabBtn = { padding: "10px 18px", borderRadius: "8px", border: "1.5px solid rgba(245, 185, 66, 0.55)", boxShadow: "0 12px 35px rgba(0, 0, 0, 0.65)", background: "#1e293b", color: "white", cursor: "pointer" };
 const box = { background: "#1e293b", padding: "25px", borderRadius: "16px" };
 const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "15px" };
-const card = { backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", padding: "18px", borderRadius: "12px", border: "1px solid #334155" };
+const card = { backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", padding: "18px", borderRadius: "12px", border: "1.5px solid rgba(245, 185, 66, 0.55)", boxShadow: "0 12px 35px rgba(0, 0, 0, 0.65)" };
