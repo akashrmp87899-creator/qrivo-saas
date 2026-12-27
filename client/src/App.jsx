@@ -16,7 +16,7 @@ const sendWhatsAppBill = (order, resName) => {
     "*Total Amount: ₹" + order.totalAmount + "*\n" +
     "Payment: " + (order.paymentMethod || "Cash") + "\n\n" +
     "Thank you for dining with us! 🙏\n_Powered by QRIVO_";
-  window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
 };
 
 
