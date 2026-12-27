@@ -1,4 +1,76 @@
 
+const openBrandModal = () => {
+  const old = document.getElementById("qrivo-brand-modal");
+  if (old) old.remove();
+  const u = JSON.parse(localStorage.getItem("user") || "{}");
+  let selColor = u.themeColor || "#10b981";
+  let selLogo = u.logoUrl || "";
+  let selBg = u.bgImageUrl || "";
+
+  const wrap = document.createElement("div");
+  wrap.id = "qrivo-brand-modal";
+  wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
+  wrap.innerHTML = `
+    <div style="background:#0f172a;border:2px solid #8b5cf6;border-radius:16px;padding:22px;max-width:380px;width:100%;color:#fff;font-family:sans-serif;">
+      <h3 style="margin:0 0 14px 0;color:#ffcc00;text-align:center;">🎨 Restaurant Brand & Gallery</h3>
+      <label style="font-size:12px;color:#94a3b8;">1. Theme Color:</label>
+      <div style="display:flex;gap:8px;margin:6px 0 14px 0;">
+        <button type="button" data-c="#ffcc00" style="flex:1;padding:8px;border-radius:8px;border:none;background:#ffcc00;color:#000;font-weight:bold;cursor:pointer;">Gold</button>
+        <button type="button" data-c="#10b981" style="flex:1;padding:8px;border-radius:8px;border:none;background:#10b981;color:#000;font-weight:bold;cursor:pointer;">Green</button>
+        <button type="button" data-c="#f43f5e" style="flex:1;padding:8px;border-radius:8px;border:none;background:#f43f5e;color:#fff;font-weight:bold;cursor:pointer;">Red</button>
+        <button type="button" data-c="#38bdf8" style="flex:1;padding:8px;border-radius:8px;border:none;background:#38bdf8;color:#000;font-weight:bold;cursor:pointer;">Blue</button>
+      </div>
+      <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px;">2. Choose Logo from Gallery (Optional):</label>
+      <input id="qr-logo-file" type="file" accept="image/*" style="width:100%;margin-bottom:12px;font-size:12px;" />
+      <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px;">3. Choose Restaurant Background Photo:</label>
+      <input id="qr-bg-file" type="file" accept="image/*" style="width:100%;margin-bottom:14px;font-size:12px;" />
+      <div style="display:flex;gap:8px;">
+        <button id="qr-reset-btn" type="button" style="padding:10px;border-radius:8px;border:1px solid #475569;background:transparent;color:#cbd5e1;cursor:pointer;font-size:12px;">Reset</button>
+        <button id="qr-cancel-btn" type="button" style="flex:1;padding:10px;border-radius:8px;border:none;background:#334155;color:#fff;cursor:pointer;">Cancel</button>
+        <button id="qr-save-btn" type="button" style="flex:1;padding:10px;border-radius:8px;border:none;background:#10b981;color:#000;font-weight:bold;cursor:pointer;">Save Brand</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  wrap.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { selColor = b.getAttribute("data-c"); b.style.outline = "3px solid #fff"; });
+
+  const compressImg = (file, maxW) => new Promise(res => {
+    const r = new FileReader();
+    r.onload = e => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas");
+        const scale = Math.min(1, maxW / im.width);
+        c.width = im.width * scale; c.height = im.height * scale;
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.8));
+      };
+      im.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+
+  document.getElementById("qr-logo-file").onchange = async e => { if (e.target.files[0]) selLogo = await compressImg(e.target.files[0], 200); };
+  document.getElementById("qr-bg-file").onchange = async e => { if (e.target.files[0]) selBg = await compressImg(e.target.files[0], 1000); };
+  document.getElementById("qr-cancel-btn").onclick = () => wrap.remove();
+  document.getElementById("qr-reset-btn").onclick = async () => {
+    const token = localStorage.getItem("token");
+    await fetch("/api/restaurant/upi", { method: "PUT", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ themeColor: "#10b981", logoUrl: "", bgImageUrl: "" }) });
+    u.themeColor = "#10b981"; u.logoUrl = ""; u.bgImageUrl = "";
+    localStorage.setItem("user", JSON.stringify(u));
+    window.location.reload();
+  };
+  document.getElementById("qr-save-btn").onclick = async () => {
+    const token = localStorage.getItem("token");
+    await fetch("/api/restaurant/upi", { method: "PUT", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ themeColor: selColor, logoUrl: selLogo, bgImageUrl: selBg }) });
+    u.themeColor = selColor; u.logoUrl = selLogo; u.bgImageUrl = selBg;
+    localStorage.setItem("user", JSON.stringify(u));
+    window.location.reload();
+  };
+};
+
+
 const getActiveBrandColor = () => {
   try { return JSON.parse(localStorage.getItem("user") || "{}").themeColor || getActiveBrandColor(); } catch (e) { return getActiveBrandColor(); }
 };
@@ -378,7 +450,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   };
 
   if (!user) {
-    return (<div style={{ minHeight: "100vh", background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontFamily: "Arial" }}>
+    return (<div style={{ minHeight: "100vh", backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontFamily: "Arial" }}>
         <div style={{ background: "#1e293b", padding: "40px", borderRadius: "20px", width: "360px", textAlign: "center" }}>
           <h1 style={{ color: getActiveBrandColor() }}>QRIVO</h1>
           {error && <p style={{ color: "#f87171" }}>{error}</p>}
@@ -404,9 +476,9 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", color: "white", fontFamily: "Arial" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", color: "white", fontFamily: "Arial" }}>
       <div style={{ display: "flex", justifyContent: "space-between", padding: "20px 40px", background: "#1e293b" }}>
-        <h2 style={{ color: getActiveBrandColor(), margin: 0 }}>{getActiveBrandLogo() && <img src={getActiveBrandLogo()} alt="Logo" style={{width:"34px",height:"34px",borderRadius:"50%",objectFit:"cover",marginRight:"10px",verticalAlign:"middle",border:"2px solid " + getActiveBrandColor()}} />}QRIVO — {user.restaurantName}</h2>
+        <h2 style={{ color: getActiveBrandColor(), margin: 0 }}>{getActiveBrandLogo() && <img src={getActiveBrandLogo()} alt="" onError={(e) => e.target.style.display="none"} style={{width:"34px",height:"34px",borderRadius:"50%",objectFit:"cover",marginRight:"10px",verticalAlign:"middle",border:"2px solid " + getActiveBrandColor()}} />}QRIVO — {user.restaurantName}</h2>
         <button onClick={() => setUser(null)} style={{ background: "#ef4444", color: "white", border: "none", padding: "8px 16px", borderRadius: "8px", cursor: "pointer" }}>Logout</button>
       </div>
 
@@ -429,25 +501,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
           <button onClick={() => setTab("orders")} style={tab === "orders" ? btn : tabBtn}>Live Orders ({orders.length})</button>
           <button onClick={() => setTab("menu")} style={tab === "menu" ? btn : tabBtn}>Menu ({menuList.length})</button>
           <button onClick={() => setTab("tables")} style={tab === "tables" ? btn : tabBtn}>Tables & QR ({tableList.length})</button>
-          <button onClick={() => { const u = prompt("Enter Restaurant UPI ID (e.g. name@okaxis):"); if(u) fetch("/api/restaurant/" + (typeof user !== "undefined" ? user.id : restaurant.id) + "/upi", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({upiId:u})}).then(()=>alert("UPI Payment ID Saved!")); }} style={{background:"#10b981", color:"#000", fontWeight:"bold", padding:"10px 16px", borderRadius:"10px", border:"none", cursor:"pointer"}}>Set UPI Payment</button><button onClick={playOrderBell} style={{background:"#3b82f6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🔔 Test Bell</button><button onClick={async () => {
-      const col = prompt("Choose Theme Color:\n1 = Royal Gold (#ffcc00)\n2 = Emerald Green (#10b981)\n3 = Ruby Red (#f43f5e)\n4 = Royal Blue (#38bdf8)\nOr enter any Hex code:", "1");
-      if (!col) return;
-      const map = { "1": getActiveBrandColor(), "2": "#10b981", "3": "#f43f5e", "4": "#38bdf8" };
-      const chosenColor = map[col.trim()] || col.trim();
-      const logo = prompt("Enter Restaurant Logo Image URL (or leave blank):", getActiveBrandLogo());
-      const bgImg = prompt("Enter Restaurant Background Photo URL (or leave blank for default luxury glow):", getActiveBrandBg());
-      const token = localStorage.getItem("token");
-      await fetch("/api/restaurant/upi", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ themeColor: chosenColor, logoUrl: logo || "", bgImageUrl: bgImg || "" })
-      });
-      const u = JSON.parse(localStorage.getItem("user") || "{}");
-      u.themeColor = chosenColor; u.logoUrl = logo || ""; u.bgImageUrl = bgImg || "";
-      localStorage.setItem("user", JSON.stringify(u));
-      alert("Brand Theme & Logo Updated! Refreshing...");
-      window.location.reload();
-    }} style={{background:"#8b5cf6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🎨 Brand Theme</button>
+          <button onClick={() => { const u = prompt("Enter Restaurant UPI ID (e.g. name@okaxis):"); if(u) fetch("/api/restaurant/" + (typeof user !== "undefined" ? user.id : restaurant.id) + "/upi", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({upiId:u})}).then(()=>alert("UPI Payment ID Saved!")); }} style={{background:"#10b981", color:"#000", fontWeight:"bold", padding:"10px 16px", borderRadius:"10px", border:"none", cursor:"pointer"}}>Set UPI Payment</button><button onClick={playOrderBell} style={{background:"#3b82f6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🔔 Test Bell</button><button onClick={openBrandModal} style={{background:"#8b5cf6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🎨 Brand Theme</button>
         </div>
 
         {tab === "orders" && (
@@ -556,8 +610,8 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   );
 }
 
-const inp = { padding: "12px", borderRadius: "8px", border: "1px solid #334155", background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: getActiveBrandColor(), color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
+const inp = { padding: "12px", borderRadius: "8px", border: "1px solid #334155", backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: getActiveBrandColor(), color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
 const tabBtn = { padding: "10px 18px", borderRadius: "8px", border: "1px solid #334155", background: "#1e293b", color: "white", cursor: "pointer" };
 const box = { background: "#1e293b", padding: "25px", borderRadius: "16px" };
 const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "15px" };
-const card = { background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", padding: "18px", borderRadius: "12px", border: "1px solid #334155" };
+const card = { backgroundColor: "#060913", backgroundImage: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ")" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", padding: "18px", borderRadius: "12px", border: "1px solid #334155" };

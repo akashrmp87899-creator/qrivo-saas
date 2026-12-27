@@ -7,7 +7,7 @@ const mongoose = require("mongoose");
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 const JWT_SECRET = "qrivo_super_secret_key_2026";
 const MONGO_URI = "mongodb+srv://akashrmp87899_db_user:qLaTI8tK6TLmTvwa@cluster0.4lljbkf.mongodb.net/qrivo?retryWrites=true&w=majority";
