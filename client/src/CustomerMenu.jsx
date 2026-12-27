@@ -1,14 +1,18 @@
 
+
 const getFoodImg = (name) => {
   const n = (name || "").toLowerCase();
-  const base = ["https:/", "upload.wikimedia.org", "wikipedia", "commons", "thumb", ""].join("/");
-  if (n.includes("paneer")) return base + ["5", "5a", "Matar_paneer.jpg", "320px-Matar_paneer.jpg"].join("/");
-  if (n.includes("chicken") || n.includes("gravy")) return base + ["3", "3c", "Chicken_makhani.jpg", "320px-Chicken_makhani.jpg"].join("/");
-  if (n.includes("water") || n.includes("drink")) return base + ["e", "e4", "Glass_of_water.jpg", "320px-Glass_of_water.jpg"].join("/");
-  if (n.includes("biryani") || n.includes("rice")) return base + ["c", "cf", "Biryani_Home.jpg", "320px-Biryani_Home.jpg"].join("/");
-  if (n.includes("pizza")) return base + ["a", "a3", "Eq_it-na_pizza-margherita_sep2005_sml.jpg", "320px-Eq_it-na_pizza-margherita_sep2005_sml.jpg"].join("/");
-  if (n.includes("burger")) return base + ["0", "0b", "RedDot_Burger.jpg", "320px-RedDot_Burger.jpg"].join("/");
-  return base + ["6", "6d", "Good_Food_Display_-_NCI_Visuals_Online.jpg", "320px-Good_Food_Display_-_NCI_Visuals_Online.jpg"].join("/");
+  let bg = "#1e3a8a", emoji = "🍽️", tag = "SPECIAL";
+  if (n.includes("paneer")) { bg = "#b45309"; emoji = "🧆"; tag = "PANEER"; }
+  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { bg = "#991b1b"; emoji = "🍗"; tag = "NON-VEG"; }
+  else if (n.includes("water") || n.includes("drink") || n.includes("juice")) { bg = "#0369a1"; emoji = "🥤"; tag = "DRINK"; }
+  else if (n.includes("biryani") || n.includes("rice")) { bg = "#854d0e"; emoji = "🍛"; tag = "BIRYANI"; }
+  else if (n.includes("pizza")) { bg = "#c2410c"; emoji = "🍕"; tag = "PIZZA"; }
+  else if (n.includes("burger")) { bg = "#a16207"; emoji = "🍔"; tag = "BURGER"; }
+  else if (n.includes("dosa") || n.includes("idli")) { bg = "#047857"; emoji = "🥞"; tag = "SOUTH"; }
+  else if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) { bg = "#78350f"; emoji = "☕"; tag = "HOT"; }
+  const svg = `<svg xmlns="http://w3.org" width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="160" height="160" rx="24" fill="url(#g)"/><text x="80" y="92" font-size="68" text-anchor="middle">${emoji}</text><text x="80" y="138" font-size="16" font-family="sans-serif" font-weight="bold" fill="#ffcc00" text-anchor="middle">${tag}</text></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 };
 
 import { useState, useEffect } from "react";
