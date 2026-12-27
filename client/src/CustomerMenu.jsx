@@ -16,6 +16,8 @@ const getDishImg = (name) => {
   return "https://unsplash.com";
 };
 
+
+const getFoodPic = (n) => "https://loremflickr.com" + encodeURIComponent((n || "food").split(" ")[0]) + ",indian,food";
 export default function CustomerMenu({ restaurantId, tableNumber }) {
   const [menu, setMenu] = useState([]);
   const [restaurantInfo, setRestaurantInfo] = useState({ restaurantName: "QRIVO Restaurant", upiId: "" });
@@ -138,7 +140,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
           menu.map((item) => (
             <div key={item.id} style={{background:"#1e293b",border:"1px solid #334155",padding:"16px",borderRadius:"14px",margin:"12px 16px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div>
-                <div style={{display:"flex",alignItems:"center",gap:"12px"}}><img src={getDishImg(item.itemName)} alt={item.itemName} style={{width:"76px",height:"76px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><div><span style={{fontSize:"11px",background:"#0f172a",color:"#ffcc00",padding:"2px 8px",borderRadius:"6px",fontWeight:"bold"}}>{item.category}</span>
+                <div style={{display:"flex",alignItems:"center",gap:"12px"}}><img src={getDishImg(item.itemName)} alt=<div style={{display:"flex",alignItems:"center",gap:"14px"}}><img src={getFoodPic(item.itemName)} onError={(e)=>{e.target.src="https://pexels.com"}} alt={item.itemName} style={{width:"72px",height:"72px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><span>{item.itemName}</span></div> style={{width:"76px",height:"76px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><div><span style={{fontSize:"11px",background:"#0f172a",color:"#ffcc00",padding:"2px 8px",borderRadius:"6px",fontWeight:"bold"}}>{item.category}</span>
                 <h3 className="font-bold text-base mt-1">{item.itemName}</h3>
                 <p className="text-emerald-400 font-bold">₹{item.price}</p>
               </div>
