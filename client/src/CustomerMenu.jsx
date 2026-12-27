@@ -1,6 +1,21 @@
 import { useState, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 
+
+const getDishImg = (name) => {
+  const n = (name || "").toLowerCase();
+  if (n.includes("paneer")) return "https://unsplash.com";
+  if (n.includes("biryani") || n.includes("rice")) return "https://unsplash.com";
+  if (n.includes("burger")) return "https://unsplash.com";
+  if (n.includes("pizza")) return "https://unsplash.com";
+  if (n.includes("dosa") || n.includes("idli")) return "https://unsplash.com";
+  if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) return "https://unsplash.com";
+  if (n.includes("momos") || n.includes("noodle")) return "https://unsplash.com";
+  if (n.includes("chicken") || n.includes("mutton")) return "https://unsplash.com";
+  if (n.includes("cake") || n.includes("ice") || n.includes("sweet") || n.includes("gulab")) return "https://unsplash.com";
+  return "https://unsplash.com";
+};
+
 export default function CustomerMenu({ restaurantId, tableNumber }) {
   const [menu, setMenu] = useState([]);
   const [restaurantInfo, setRestaurantInfo] = useState({ restaurantName: "QRIVO Restaurant", upiId: "" });
@@ -123,7 +138,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
           menu.map((item) => (
             <div key={item.id} style={{background:"#1e293b",border:"1px solid #334155",padding:"16px",borderRadius:"14px",margin:"12px 16px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <div>
-                <span className="text-[11px] bg-slate-800 text-amber-400 px-2 py-0.5 rounded">{item.category}</span>
+                <div style={{display:"flex",alignItems:"center",gap:"12px"}}><img src={getDishImg(item.itemName)} alt={item.itemName} style={{width:"76px",height:"76px",borderRadius:"12px",objectFit:"cover",border:"1px solid #334155"}} /><div><span style={{fontSize:"11px",background:"#0f172a",color:"#ffcc00",padding:"2px 8px",borderRadius:"6px",fontWeight:"bold"}}>{item.category}</span>
                 <h3 className="font-bold text-base mt-1">{item.itemName}</h3>
                 <p className="text-emerald-400 font-bold">₹{item.price}</p>
               </div>

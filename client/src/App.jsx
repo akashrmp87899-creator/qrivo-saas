@@ -14,6 +14,21 @@ export default function App() {
   return <AdminPanel />;
 }
 
+
+const getDishImg = (name) => {
+  const n = (name || "").toLowerCase();
+  if (n.includes("paneer")) return "https://unsplash.com";
+  if (n.includes("biryani") || n.includes("rice")) return "https://unsplash.com";
+  if (n.includes("burger")) return "https://unsplash.com";
+  if (n.includes("pizza")) return "https://unsplash.com";
+  if (n.includes("dosa") || n.includes("idli")) return "https://unsplash.com";
+  if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) return "https://unsplash.com";
+  if (n.includes("momos") || n.includes("noodle")) return "https://unsplash.com";
+  if (n.includes("chicken") || n.includes("mutton")) return "https://unsplash.com";
+  if (n.includes("cake") || n.includes("ice") || n.includes("sweet") || n.includes("gulab")) return "https://unsplash.com";
+  return "https://unsplash.com";
+};
+
 function AdminPanel() {
   const [isRegister, setIsRegister] = useState(false);
   const [restaurantName, setRestaurantName] = useState("");
