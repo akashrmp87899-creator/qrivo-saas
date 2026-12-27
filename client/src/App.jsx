@@ -1,16 +1,14 @@
 
-const getSmartFoodPic = (name) => {
+const getFoodImg = (name) => {
   const n = (name || "").toLowerCase();
   const base = ["https:/", "upload.wikimedia.org", "wikipedia", "commons", "thumb", ""].join("/");
-  if (n.includes("paneer")) return base + "5/5a/Matar_paneer.jpg/320px-Matar_paneer.jpg";
-  if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) return base + "3/3c/Chicken_makhani.jpg/320px-Chicken_makhani.jpg";
-  if (n.includes("water") || n.includes("drink") || n.includes("juice") || n.includes("cola")) return base + "e/e4/Glass_of_water.jpg/320px-Glass_of_water.jpg";
-  if (n.includes("biryani") || n.includes("rice")) return base + "c/cf/Biryani_Home.jpg/320px-Biryani_Home.jpg";
-  if (n.includes("pizza")) return base + "a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg/320px-Eq_it-na_pizza-margherita_sep2005_sml.jpg";
-  if (n.includes("burger")) return base + "0/0b/RedDot_Burger.jpg/320px-RedDot_Burger.jpg";
-  if (n.includes("dosa") || n.includes("idli")) return base + "8/8f/Rava_Dosa.jpg/320px-Rava_Dosa.jpg";
-  if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) return base + "4/45/A_small_cup_of_coffee.JPG/320px-A_small_cup_of_coffee.JPG";
-  return base + "6/6d/Good_Food_Display_-_NCI_Visuals_Online.jpg/320px-Good_Food_Display_-_NCI_Visuals_Online.jpg";
+  if (n.includes("paneer")) return base + ["5", "5a", "Matar_paneer.jpg", "320px-Matar_paneer.jpg"].join("/");
+  if (n.includes("chicken") || n.includes("gravy")) return base + ["3", "3c", "Chicken_makhani.jpg", "320px-Chicken_makhani.jpg"].join("/");
+  if (n.includes("water") || n.includes("drink")) return base + ["e", "e4", "Glass_of_water.jpg", "320px-Glass_of_water.jpg"].join("/");
+  if (n.includes("biryani") || n.includes("rice")) return base + ["c", "cf", "Biryani_Home.jpg", "320px-Biryani_Home.jpg"].join("/");
+  if (n.includes("pizza")) return base + ["a", "a3", "Eq_it-na_pizza-margherita_sep2005_sml.jpg", "320px-Eq_it-na_pizza-margherita_sep2005_sml.jpg"].join("/");
+  if (n.includes("burger")) return base + ["0", "0b", "RedDot_Burger.jpg", "320px-RedDot_Burger.jpg"].join("/");
+  return base + ["6", "6d", "Good_Food_Display_-_NCI_Visuals_Online.jpg", "320px-Good_Food_Display_-_NCI_Visuals_Online.jpg"].join("/");
 };
 
 import { useState, useEffect } from "react";
@@ -28,21 +26,6 @@ export default function App() {
 
   return <AdminPanel />;
 }
-
-
-const getDishImg = (name) => {
-  const n = (name || "").toLowerCase();
-  if (n.includes("paneer")) return "https://unsplash.com";
-  if (n.includes("biryani") || n.includes("rice")) return "https://unsplash.com";
-  if (n.includes("burger")) return "https://unsplash.com";
-  if (n.includes("pizza")) return "https://unsplash.com";
-  if (n.includes("dosa") || n.includes("idli")) return "https://unsplash.com";
-  if (n.includes("coffee") || n.includes("tea") || n.includes("chai")) return "https://unsplash.com";
-  if (n.includes("momos") || n.includes("noodle")) return "https://unsplash.com";
-  if (n.includes("chicken") || n.includes("mutton")) return "https://unsplash.com";
-  if (n.includes("cake") || n.includes("ice") || n.includes("sweet") || n.includes("gulab")) return "https://unsplash.com";
-  return "https://unsplash.com";
-};
 
 function AdminPanel() {
   const [isRegister, setIsRegister] = useState(false);
@@ -221,7 +204,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
               {menuList.map((m) => (
                 <div key={m.id} style={card}>
                   <small style={{ color: "#ffcc00" }}>{m.category}</small>
-                  <h3><div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"8px",margin:"6px 0"}}><img src={getSmartFoodPic(typeof m !== "undefined" ? m.itemName : item.itemName)} alt={m.itemName} style={{width:"76px",height:"76px",borderRadius:"14px",objectFit:"cover",border:"2px solid #ffcc00"}} /><span>{m.itemName}</span></div></h3>
+                  <h3><div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"8px",margin:"6px 0"}}><img src={getFoodImg(m.itemName)} alt={m.itemName} style={{width:"76px",height:"76px",borderRadius:"14px",objectFit:"cover",border:"2px solid #ffcc00"}} /><span>{m.itemName}</span></div></h3>
                   <p>₹{m.price}</p>
                 </div>
               ))}
