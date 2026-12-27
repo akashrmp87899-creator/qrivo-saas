@@ -1,87 +1,105 @@
 import { useState, useEffect } from "react";
+import { QRCodeSVG } from "qrcode.react";
 
 export default function CustomerMenu({ restaurantId, tableNumber }) {
-  const [restaurantName, setRestaurantName] = useState("");
   const [menu, setMenu] = useState([]);
-  const [cart, setCart] = useState([]);
-  const [orderPlaced, setOrderPlaced] = useState(false);
-  const [lastBill, setLastBill] = useState(null);
+  const [restaurantInfo, setRestaurantInfo] = useState({ restaurantName: "QRIVO Restaurant", upiId: "" });
+  const [cart, setCart] = useState({});
+  const [paymentMethod, setPaymentMethod] = useState("UPI Online");
+  const [showUpiBox, setShowUpiBox] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(null);
 
   useEffect(() => {
-    fetch("/api/menu/" + restaurantId)
+    fetch(`/api/menu/${restaurantId}`)
+      .then((res) => res.json())
+      .then((data) => setMenu(data));
+
+    fetch(`/api/restaurant/${restaurantId}`)
       .then((res) => res.json())
       .then((data) => {
-        setRestaurantName("QRIVO Digital Menu");
-        setMenu(Array.isArray(data) ? data : []);
-      })
-      .catch((err) => setRestaurantName("Error: " + err.message));
+        if (data.restaurantName) setRestaurantInfo(data);
+        if (!data.upiId) setPaymentMethod("Cash at Counter");
+      });
   }, [restaurantId]);
 
-  const addToCart = (item) => {
-    const existing = cart.find((c) => c.id === item.id);
-    if (existing) {
-      setCart(cart.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c)));
-    } else {
-      setCart([...cart, { ...item, qty: 1 }]);
-    }
+  const addItem = (item) => {
+    setCart((prev) => ({
+      ...prev,
+      [item.id]: { ...item, qty: (prev[item.id]?.qty || 0) + 1 },
+    }));
   };
 
-  const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const removeItem = (item) => {
+    setCart((prev) => {
+      const updated = { ...prev };
+      if (updated[item.id].qty > 1) updated[item.id].qty -= 1;
+      else delete updated[item.id];
+      return updated;
+    });
+  };
 
-  const placeOrder = async () => {
-    try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ restaurantId, tableNumber, items: cart, totalAmount }),
-      });
-      if (res.ok) {
-        setLastBill({
-          items: cart,
-          total: totalAmount,
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        });
-        setOrderPlaced(true);
-        setCart([]);
-      } else {
-        alert("Order failed");
-      }
-    } catch (e) {
-      alert("Network Error: " + e.message);
+  const cartItems = Object.values(cart);
+  const totalAmount = cartItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  const upiLink = restaurantInfo.upiId
+    ? `upi://pay?pa=${encodeURIComponent(restaurantInfo.upiId)}&pn=${encodeURIComponent(restaurantInfo.restaurantName)}&am=${totalAmount}&cu=INR`
+    : "";
+
+  const handleCheckout = () => {
+    if (paymentMethod === "UPI Online" && restaurantInfo.upiId && !showUpiBox) {
+      setShowUpiBox(true);
+      return;
     }
+    placeOrder(paymentMethod === "UPI Online" && restaurantInfo.upiId ? "UPI Paid" : "Cash at Counter");
+  };
+
+  const placeOrder = async (finalPaymentMode) => {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        restaurantId,
+        tableNumber,
+        items: cartItems,
+        totalAmount,
+        paymentMethod: finalPaymentMode,
+      }),
+    });
+    const data = await res.json();
+    setOrderPlaced(data);
+    setCart({});
+    setShowUpiBox(false);
   };
 
   if (orderPlaced) {
     return (
-      <div style={{ minHeight: "100vh", background: "#0f172a", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Arial", padding: "20px" }}>
-        <div style={{ background: "#1e293b", padding: "35px", borderRadius: "20px", textAlign: "center", maxWidth: "400px", width: "100%", border: "1px solid rgba(255, 204, 0, 0.3)" }}>
-          <h1 style={{ color: "#4ade80", marginTop: 0 }}>Order Sent!</h1>
-          <p style={{ color: "#cbd5e1" }}>
-            Your food for <strong>{tableNumber}</strong> is being prepared.
+      <div className="min-h-screen bg-slate-950 text-white p-6 flex items-center justify-center">
+        <div className="bg-slate-900 border border-emerald-500/40 p-6 rounded-2xl max-w-md w-full text-center">
+          <div className="text-4xl mb-2">✅</div>
+          <h2 className="text-2xl font-bold text-emerald-400">Order Sent to Kitchen!</h2>
+          <p className="text-slate-400 text-sm mt-1">
+            {restaurantInfo.restaurantName} • {orderPlaced.tableNumber}
           </p>
-
-          {lastBill && (
-            <div style={{ background: "#0f172a", padding: "18px", borderRadius: "14px", margin: "20px 0", textAlign: "left", border: "1px dashed #475569" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                <strong style={{ color: "#ffcc00" }}>DIGITAL BILL RECEIPT</strong>
-                <small style={{ color: "#94a3b8" }}>{lastBill.time}</small>
+          <span className="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400">
+            Payment: {orderPlaced.paymentMethod}
+          </span>
+          <div className="bg-slate-950 p-4 rounded-xl my-4 text-left text-sm space-y-2">
+            <p className="font-bold text-amber-400 border-b border-slate-800 pb-2">Digital Bill Receipt</p>
+            {orderPlaced.items.map((i, idx) => (
+              <div key={idx} className="flex justify-between">
+                <span>{i.itemName} x{i.qty}</span>
+                <span>₹{i.price * i.qty}</span>
               </div>
-              <hr style={{ borderColor: "#334155" }} />
-              {lastBill.items.map((i, idx) => (
-                <div key={idx} style={{ display: "flex", justifyContent: "space-between", margin: "6px 0", fontSize: "14px" }}>
-                  <span>{i.itemName} × {i.qty}</span>
-                  <span>₹{i.price * i.qty}</span>
-                </div>
-              ))}
-              <hr style={{ borderColor: "#334155" }} />
-              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", color: "#4ade80", fontSize: "16px" }}>
-                <span>Total Amount</span>
-                <span>₹{lastBill.total}</span>
-              </div>
+            ))}
+            <div className="flex justify-between font-bold text-base border-t border-slate-800 pt-2 text-emerald-400">
+              <span>Total Paid / Payable</span>
+              <span>₹{orderPlaced.totalAmount}</span>
             </div>
-          )}
-
-          <button onClick={() => setOrderPlaced(false)} style={{ background: "#ffcc00", border: "none", padding: "12px 24px", borderRadius: "10px", fontWeight: "bold", cursor: "pointer", width: "100%" }}>
+          </div>
+          <button
+            onClick={() => setOrderPlaced(null)}
+            className="w-full bg-amber-500 text-slate-950 font-bold py-3 rounded-xl"
+          >
             Order More Items
           </button>
         </div>
@@ -90,40 +108,103 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0f172a", color: "white", fontFamily: "Arial", padding: "20px" }}>
-      <div style={{ maxWidth: "700px", margin: "0 auto" }}>
-        <h2 style={{ color: "#ffcc00", marginBottom: "5px" }}>{restaurantName || "QRIVO Menu"}</h2>
-        <p style={{ color: "#94a3b8", marginTop: 0 }}>Ordering for: {tableNumber}</p>
+    <div className="min-h-screen bg-slate-950 text-white pb-48">
+      <div className="bg-slate-900 border-b border-slate-800 p-4 sticky top-0 z-10">
+        <h1 className="text-xl font-black text-amber-400">{restaurantInfo.restaurantName}</h1>
+        <p className="text-xs text-slate-400">
+          Ordering for: <span className="text-white font-bold">{tableNumber}</span>
+        </p>
+      </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "15px", marginTop: "20px" }}>
-          {menu.map((item) => (
-            <div key={item.id} style={{ background: "#1e293b", padding: "18px", borderRadius: "14px", border: "1px solid #334155" }}>
-              <span style={{ color: "#ffcc00", fontSize: "12px", fontWeight: "bold" }}>{item.category}</span>
-              <h3 style={{ margin: "8px 0" }}>{item.itemName}</h3>
-              <p style={{ color: "#ffcc00", fontWeight: "bold" }}>₹{item.price}</p>
-              <button onClick={() => addToCart(item)} style={{ width: "100%", background: "#ffcc00", border: "none", padding: "10px", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>
-                + Add
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {cart.length > 0 && (
-          <div style={{ background: "#1e293b", padding: "25px", borderRadius: "16px", marginTop: "25px", border: "1px solid #ffcc00" }}>
-            <h3 style={{ color: "#ffcc00", marginTop: 0 }}>Your Cart ({tableNumber})</h3>
-            {cart.map((c) => (
-              <div key={c.id} style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                <span>{c.itemName} × {c.qty}</span>
-                <span>₹{c.price * c.qty}</span>
+      <div className="p-4 max-w-lg mx-auto space-y-3">
+        {menu.length === 0 ? (
+          <p className="text-center text-slate-500 py-12">Menu is empty right now.</p>
+        ) : (
+          menu.map((item) => (
+            <div key={item.id} className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex justify-between items-center">
+              <div>
+                <span className="text-[11px] bg-slate-800 text-amber-400 px-2 py-0.5 rounded">{item.category}</span>
+                <h3 className="font-bold text-base mt-1">{item.itemName}</h3>
+                <p className="text-emerald-400 font-bold">₹{item.price}</p>
               </div>
-            ))}
-            <h3 style={{ color: "#4ade80" }}>Total: ₹{totalAmount}</h3>
-            <button onClick={placeOrder} style={{ width: "100%", background: "#ffcc00", border: "none", padding: "14px", borderRadius: "10px", fontWeight: "bold", fontSize: "16px", cursor: "pointer" }}>
-              Place Order Now
-            </button>
-          </div>
+              <div className="flex items-center gap-2">
+                {cart[item.id] ? (
+                  <div className="flex items-center gap-3 bg-slate-800 px-3 py-1.5 rounded-lg">
+                    <button onClick={() => removeItem(item)} className="text-amber-400 font-bold text-lg">-</button>
+                    <span className="font-bold">{cart[item.id].qty}</span>
+                    <button onClick={() => addItem(item)} className="text-amber-400 font-bold text-lg">+</button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => addItem(item)}
+                    className="bg-amber-500 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-sm"
+                  >
+                    + Add
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
         )}
       </div>
+
+      {cartItems.length > 0 && (
+        <div className="fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 p-4 z-20">
+          <div className="max-w-lg mx-auto space-y-3">
+            {showUpiBox && restaurantInfo.upiId ? (
+              <div className="bg-slate-950 border border-amber-500/40 p-4 rounded-2xl text-center space-y-3">
+                <p className="text-sm font-bold text-amber-400">
+                  Pay ₹{totalAmount} directly to {restaurantInfo.restaurantName}
+                </p>
+                <div className="bg-white p-3 rounded-xl inline-block">
+                  <QRCodeSVG value={upiLink} size={140} />
+                </div>
+                <p className="text-xs text-slate-400">UPI ID: {restaurantInfo.upiId}</p>
+                <div className="flex gap-2">
+                  <a
+                    href={upiLink}
+                    className="flex-1 bg-blue-600 text-white font-bold py-2.5 rounded-xl text-sm text-center"
+                  >
+                    Open GPay / PhonePe
+                  </a>
+                  <button
+                    onClick={() => placeOrder("UPI Paid")}
+                    className="flex-1 bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm"
+                  >
+                    I Have Paid ✓
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex gap-2 text-xs font-bold">
+                  {restaurantInfo.upiId && (
+                    <button
+                      onClick={() => setPaymentMethod("UPI Online")}
+                      className={`flex-1 py-2 rounded-lg border ${paymentMethod === "UPI Online" ? "bg-amber-500 text-slate-950 border-amber-500" : "bg-slate-950 text-slate-300 border-slate-700"}`}
+                    >
+                      Pay via UPI (GPay/PhonePe)
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setPaymentMethod("Cash at Counter")}
+                    className={`flex-1 py-2 rounded-lg border ${paymentMethod === "Cash at Counter" ? "bg-amber-500 text-slate-950 border-amber-500" : "bg-slate-950 text-slate-300 border-slate-700"}`}
+                  >
+                    Pay Cash at Counter
+                  </button>
+                </div>
+                <button
+                  onClick={handleCheckout}
+                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl flex justify-between px-5"
+                >
+                  <span>{cartItems.reduce((s, i) => s + i.qty, 0)} Items • ₹{totalAmount}</span>
+                  <span>{paymentMethod === "UPI Online" && restaurantInfo.upiId ? "Proceed to Pay →" : "Place Order Now →"}</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

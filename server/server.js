@@ -22,6 +22,7 @@ const Restaurant = mongoose.model("Restaurant", new mongoose.Schema({
   ownerName: String,
   email: { type: String, unique: true },
   password: String,
+  upiId: { type: String, default: "" },
 }));
 
 const MenuItem = mongoose.model("MenuItem", new mongoose.Schema({
@@ -41,6 +42,7 @@ const Order = mongoose.model("Order", new mongoose.Schema({
   tableNumber: String,
   items: Array,
   totalAmount: Number,
+  paymentMethod: { type: String, default: "Cash at Counter" },
   status: { type: String, default: "Pending" },
   time: String,
 }, { timestamps: true }));
@@ -79,7 +81,35 @@ app.post("/api/auth/login", async (req, res) => {
         id: restaurant._id,
         restaurantName: restaurant.restaurantName,
         ownerName: restaurant.ownerName,
+        upiId: restaurant.upiId || "",
       },
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// 2B. Save or Fetch Restaurant Payment Settings (UPI ID)
+app.put("/api/restaurant/:restaurantId/upi", async (req, res) => {
+  try {
+    const updated = await Restaurant.findByIdAndUpdate(
+      req.params.restaurantId,
+      { upiId: req.body.upiId },
+      { new: true }
+    );
+    res.json({ upiId: updated.upiId });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to save UPI ID" });
+  }
+});
+
+app.get("/api/restaurant/:restaurantId", async (req, res) => {
+  try {
+    const restaurant = await Restaurant.findById(req.params.restaurantId);
+    if (!restaurant) return res.status(404).json({ error: "Not found" });
+    res.json({
+      restaurantName: restaurant.restaurantName,
+      upiId: restaurant.upiId || "",
     });
   } catch (err) {
     res.status(500).json({ error: "Server error" });
@@ -117,12 +147,13 @@ app.get("/api/tables/:restaurantId", async (req, res) => {
 
 // 5. Customer Orders & Kitchen Status APIs
 app.post("/api/orders", async (req, res) => {
-  const { restaurantId, tableNumber, items, totalAmount } = req.body;
+  const { restaurantId, tableNumber, items, totalAmount, paymentMethod } = req.body;
   const order = await Order.create({
     restaurantId: String(restaurantId),
     tableNumber,
     items,
     totalAmount,
+    paymentMethod: paymentMethod || "Cash at Counter",
     status: "Pending",
     time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
   });
