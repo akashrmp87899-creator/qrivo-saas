@@ -406,7 +406,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                   <div key={o.id} style={card}>
                     <strong style={{ color: "#ffcc00" }}>{o.tableNumber}</strong> — <span>{o.status}</span>
                     <div style={{ margin: "10px 0" }}>{o.items.map((i, idx) => <div key={idx}>{i.itemName} × {i.qty}</div>)}</div>
-                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p>
+                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p><div style={{marginTop:"8px"}}><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{background:"#334155",color:"#ffcc00",border:"1px solid #ffcc00",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",cursor:"pointer",fontSize:"12px"}}>Print Bill</button></div>
                     {o.status === "Pending" && <button onClick={() => setStatus(o.id, "Preparing")} style={btn}>Start Preparing</button>}
                     {o.status === "Preparing" && <button onClick={() => setStatus(o.id, "Served")} style={{ ...btn, background: "#4ade80" }}>Mark Served</button>}
                   </div>
