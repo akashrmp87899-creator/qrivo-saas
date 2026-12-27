@@ -342,7 +342,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                       <a href={liveLink} target="_blank" rel="noreferrer" style={{ color: "#ffcc00", fontSize: "13px" }}>
                         Open Customer Menu ↗️
                       </a><br/><button onClick={(e) => {
-    const qrEl = e.target.closest("div").querySelector("canvas, img, svg");
+    const qrEl = e.target.parentElement.querySelector("canvas, img, svg") || e.target.parentElement.parentElement.querySelector("canvas, img, svg");
     if (!qrEl) return alert("QR not found");
     const svgData = new XMLSerializer().serializeToString(svgEl);
     const img = new Image();
