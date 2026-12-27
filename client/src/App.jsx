@@ -206,7 +206,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
               {menuList.map((m) => (
                 <div key={m.id} style={card}>
                   <small style={{ color: "#ffcc00" }}>{m.category}</small>
-                  <h3>{m.itemName}</h3>
+                  <h3><div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"8px",margin:"6px 0"}}><img src={["https:/", "loremflickr.com", "200", "200", ""].join("/") + encodeURIComponent((m.itemName || m.name || "food").split(" ")[0]) + ",dish"} alt={m.itemName} style={{width:"76px",height:"76px",borderRadius:"14px",objectFit:"cover",border:"2px solid #ffcc00"}} /><span>{m.itemName}</span></div></h3>
                   <p>₹{m.price}</p>
                 </div>
               ))}
