@@ -215,6 +215,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
         )}
       </div>
 
+      <div style={{textAlign:"center",padding:"16px",color:"#64748b",fontSize:"11px"}}>©️ 2026 QRIVO • Founded & Owned by Akash</div>
       {cartItems.length > 0 && (
         <div style={{position:"fixed",bottom:0,left:0,right:0,background:"#1e293b",borderTop:"1px solid #334155",padding:"16px"}}>
           <div className="max-w-lg mx-auto space-y-3">

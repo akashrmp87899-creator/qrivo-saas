@@ -45,7 +45,7 @@ const downloadQrCard = (tableObj, resName) => {
     ctx.fillText("Instant Order • Digital Bill • UPI Pay", 250, 550);
     ctx.fillStyle = "#64748b";
     ctx.font = "bold 15px sans-serif";
-    ctx.fillText("Powered by QRIVO", 250, 610);
+    ctx.fillText("©️ 2026 QRIVO • Founded by Akash", 250, 610);
 
     const a = document.createElement("a");
     a.download = (resName + "_" + tableObj.tableNumber + "_QR_Card.png").replace(/\s+/g, "_");
@@ -224,8 +224,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   };
 
   if (!user) {
-    return (
-      <div style={{ minHeight: "100vh", background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontFamily: "Arial" }}>
+    return (<div style={{ minHeight: "100vh", background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontFamily: "Arial" }}>
         <div style={{ background: "#1e293b", padding: "40px", borderRadius: "20px", width: "360px", textAlign: "center" }}>
           <h1 style={{ color: "#ffcc00" }}>QRIVO</h1>
           {error && <p style={{ color: "#f87171" }}>{error}</p>}
