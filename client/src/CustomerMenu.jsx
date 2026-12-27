@@ -3,142 +3,156 @@
 
 
 
+
 const getFoodImg = (name) => {
-  const n = (name || "").toLowerCase();
+  const raw = (name || "Special").trim();
+  const n = raw.toLowerCase();
   const canvas = document.createElement("canvas");
   canvas.width = 240;
   canvas.height = 240;
   const ctx = canvas.getContext("2d");
 
-  let topCol = "#1d4ed8", botCol = "#090d16", tag = "CHEF SPECIAL", dishType = "bowl";
-  if (n.includes("paneer")) { topCol = "#d97706"; botCol = "#271003"; tag = "PANEER"; dishType = "paneer"; }
-  else if (n.includes("fish")) { topCol = "#0284c7"; botCol = "#081c2e"; tag = "FISH"; dishType = "fish"; }
-  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { topCol = "#dc2626"; botCol = "#2b0909"; tag = "NON-VEG"; dishType = "chicken"; }
-  else if (n.includes("pizza")) { topCol = "#ea580c"; botCol = "#2b0d03"; tag = "PIZZA"; dishType = "pizza"; }
-  else if (n.includes("roll") || n.includes("egg")) { topCol = "#ca8a04"; botCol = "#261802"; tag = "ROLL"; dishType = "roll"; }
-  else if (n.includes("water")) { topCol = "#0284c7"; botCol = "#081c2e"; tag = "WATER"; dishType = "water"; }
-  else if (n.includes("drink") || n.includes("cola") || n.includes("pepsi") || n.includes("coke") || n.includes("sprite")) { topCol = "#dc2626"; botCol = "#260808"; tag = "COLD DRINK"; dishType = "colddrink"; }
+  // Auto-generate unique rich 3D theme color from any dish name
+  let hash = 0;
+  for (let i = 0; i < n.length; i++) hash = n.charCodeAt(i) + ((hash << 5) - hash);
+  const palettes = [
+    ["#d97706", "#271003"], ["#dc2626", "#2b0909"], ["#0284c7", "#081c2e"],
+    ["#059669", "#052218"], ["#7c3aed", "#1d0b3b"], ["#ea580c", "#2b0d03"],
+    ["#db2777", "#2d0719"], ["#0891b2", "#061e26"]
+  ];
+  let [topCol, botCol] = palettes[Math.abs(hash) % palettes.length];
 
-  const bg = ctx.createRadialGradient(120, 90, 15, 120, 120, 150);
+  // Smart shape & tag detection for ANY dish
+  const shortTag = raw.replace(/[0-9]+(ml|g|kg|pcs)?/gi, "").trim().split(" ").slice(0, 2).join(" ").toUpperCase() || "SPECIAL";
+  let shape = "platter";
+  if (n.includes("water")) { topCol = "#0284c7"; botCol = "#081c2e"; shape = "water"; }
+  else if (n.includes("drink") || n.includes("cola") || n.includes("pepsi") || n.includes("coke") || n.includes("sprite") || n.includes("juice") || n.includes("shake") || n.includes("lassi")) { topCol = "#dc2626"; botCol = "#260808"; shape = "colddrink"; }
+  else if (n.includes("tea") || n.includes("chai") || n.includes("coffee") || n.includes("soup")) { topCol = "#92400e"; botCol = "#240e04"; shape = "cup"; }
+  else if (n.includes("pizza")) { topCol = "#ea580c"; botCol = "#2b0d03"; shape = "pizza"; }
+  else if (n.includes("burger") || n.includes("sandwich") || n.includes("vada pav")) { topCol = "#b45309"; botCol = "#261103"; shape = "burger"; }
+  else if (n.includes("noodle") || n.includes("chowmein") || n.includes("pasta") || n.includes("maggi")) { topCol = "#d97706"; botCol = "#271003"; shape = "noodles"; }
+  else if (n.includes("momo") || n.includes("dumpling") || n.includes("idli") || n.includes("rasgulla") || n.includes("gulab")) { topCol = "#059669"; botCol = "#052218"; shape = "dumplings"; }
+  else if (n.includes("paneer") || n.includes("tikka") || n.includes("kebab") || n.includes("chaap")) { topCol = "#d97706"; botCol = "#271003"; shape = "skewer"; }
+  else if (n.includes("chicken") || n.includes("mutton") || n.includes("leg") || n.includes("tandoori")) { topCol = "#dc2626"; botCol = "#2b0909"; shape = "drumstick"; }
+  else if (n.includes("fish") || n.includes("prawn")) { topCol = "#0284c7"; botCol = "#081c2e"; shape = "fish"; }
+  else if (n.includes("roll") || n.includes("wrap") || n.includes("shawarma") || n.includes("dosa")) { topCol = "#ca8a04"; botCol = "#261802"; shape = "roll"; }
+  else if (n.includes("biryani") || n.includes("rice") || n.includes("pulao") || n.includes("thali") || n.includes("dal") || n.includes("curry") || n.includes("gravy") || n.includes("masala") || n.includes("kadhai")) { shape = "royalbowl"; }
+
+  // 3D Studio Backdrop
+  const bg = ctx.createRadialGradient(120, 85, 15, 120, 120, 155);
   bg.addColorStop(0, topCol);
   bg.addColorStop(1, botCol);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 240, 240);
 
+  // 3D Floating Luxury Plate
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.75)";
+  ctx.shadowColor = "rgba(0,0,0,0.8)";
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 12;
-  ctx.beginPath();
-  ctx.ellipse(120, 148, 82, 26, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#e2e8f0";
-  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(120, 150, 84, 26, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#e2e8f0"; ctx.fill();
   ctx.restore();
 
-  const plateGrad = ctx.createLinearGradient(40, 125, 200, 165);
-  plateGrad.addColorStop(0, "#ffffff");
-  plateGrad.addColorStop(1, "#94a3b8");
-  ctx.beginPath();
-  ctx.ellipse(120, 145, 76, 22, 0, 0, Math.PI * 2);
-  ctx.fillStyle = plateGrad;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.ellipse(120, 145, 58, 15, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#cbd5e1";
-  ctx.fill();
+  const plate = ctx.createLinearGradient(40, 125, 200, 165);
+  plate.addColorStop(0, "#ffffff"); plate.addColorStop(1, "#94a3b8");
+  ctx.beginPath(); ctx.ellipse(120, 146, 78, 22, 0, 0, Math.PI * 2);
+  ctx.fillStyle = plate; ctx.fill();
 
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.55)";
   ctx.shadowBlur = 10;
   ctx.shadowOffsetY = 6;
 
-  if (dishType === "paneer") {
-    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(45, 140); ctx.lineTo(195, 65); ctx.stroke();
-    [[78, 122, "#fbbf24", "#b45309"], [115, 103, "#ef4444", "#991b1b"], [152, 85, "#f59e0b", "#78350f"]].forEach(([x, y, c1, c2]) => {
-      const g = ctx.createLinearGradient(x - 18, y - 18, x + 18, y + 18);
-      g.addColorStop(0, c1); g.addColorStop(1, c2);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.roundRect(x - 18, y - 18, 36, 36, 8); ctx.fill();
-    });
-  } else if (dishType === "pizza") {
-    const pz = ctx.createLinearGradient(70, 60, 170, 145);
-    pz.addColorStop(0, "#fde047"); pz.addColorStop(1, "#d97706");
-    ctx.fillStyle = pz;
-    ctx.beginPath(); ctx.moveTo(120, 58); ctx.lineTo(175, 138); ctx.quadraticCurveTo(120, 155, 65, 138); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#92400e"; ctx.lineWidth = 11; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(66, 138); ctx.quadraticCurveTo(120, 155, 174, 138); ctx.stroke();
-    [[120, 92], [102, 120], [138, 120], [120, 130]].forEach(([px, py]) => {
-      ctx.fillStyle = "#b91c1c";
-      ctx.beginPath(); ctx.ellipse(px, py, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (dishType === "fish") {
-    const fg = ctx.createLinearGradient(65, 85, 175, 135);
-    fg.addColorStop(0, "#fb923c"); fg.addColorStop(0.5, "#ea580c"); fg.addColorStop(1, "#7c2d12");
-    ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.ellipse(112, 115, 48, 24, -0.1, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(154, 112); ctx.lineTo(182, 92); ctx.lineTo(178, 132); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(82, 110, 4, 0, Math.PI * 2); ctx.fill();
-  } else if (dishType === "chicken") {
-    ctx.fillStyle = "#f8fafc";
-    ctx.beginPath(); ctx.roundRect(136, 94, 34, 12, 6); ctx.fill();
-    ctx.beginPath(); ctx.arc(170, 94, 8, 0, Math.PI * 2); ctx.arc(170, 106, 8, 0, Math.PI * 2); ctx.fill();
-    const cg = ctx.createRadialGradient(95, 102, 6, 105, 112, 42);
-    cg.addColorStop(0, "#fb923c"); cg.addColorStop(0.6, "#c2410c"); cg.addColorStop(1, "#451a03");
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.ellipse(105, 114, 40, 26, -0.25, 0, Math.PI * 2); ctx.fill();
-  } else if (dishType === "roll") {
-    const rg = ctx.createLinearGradient(70, 80, 170, 135);
-    rg.addColorStop(0, "#fde68a"); rg.addColorStop(0.5, "#d97706"); rg.addColorStop(1, "#78350f");
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.roundRect(68, 92, 104, 42, 20); ctx.fill();
-    ctx.fillStyle = "#dc2626";
-    ctx.beginPath(); ctx.ellipse(74, 113, 10, 17, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#22c55e";
-    ctx.beginPath(); ctx.arc(72, 108, 6, 0, Math.PI * 2); ctx.fill();
-  } else if (dishType === "water") {
-    // 3D Crystal Mineral Water Bottle
-    ctx.fillStyle = "#38bdf8";
-    ctx.beginPath(); ctx.roundRect(108, 46, 24, 10, 3); ctx.fill();
-    const wg = ctx.createLinearGradient(96, 56, 144, 146);
+  if (shape === "water") {
+    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.roundRect(108, 44, 24, 10, 3); ctx.fill();
+    const wg = ctx.createLinearGradient(96, 54, 144, 146);
     wg.addColorStop(0, "rgba(186,230,253,0.95)"); wg.addColorStop(1, "rgba(14,165,233,0.9)");
-    ctx.fillStyle = wg;
-    ctx.beginPath(); ctx.roundRect(96, 66, 48, 80, 12); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(108, 56); ctx.lineTo(132, 56); ctx.lineTo(142, 68); ctx.lineTo(98, 68); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.roundRect(96, 66, 48, 80, 12); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(108, 54); ctx.lineTo(132, 54); ctx.lineTo(142, 68); ctx.lineTo(98, 68); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#0369a1"; ctx.fillRect(96, 94, 48, 22);
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("PURE H2O", 120, 109);
-  } else if (dishType === "colddrink") {
-    // 3D Chilled Cola Bottle with Fizz Bubbles & Straw
+    ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("PURE H2O", 120, 109);
+  } else if (shape === "colddrink") {
     ctx.strokeStyle = "#facc15"; ctx.lineWidth = 5; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(120, 52); ctx.lineTo(148, 28); ctx.stroke();
-    ctx.fillStyle = "#ef4444"; ctx.fillRect(110, 46, 20, 9);
-    const cg = ctx.createLinearGradient(96, 55, 144, 146);
+    ctx.beginPath(); ctx.moveTo(120, 50); ctx.lineTo(148, 26); ctx.stroke();
+    ctx.fillStyle = "#ef4444"; ctx.fillRect(110, 44, 20, 9);
+    const cg = ctx.createLinearGradient(96, 54, 144, 146);
     cg.addColorStop(0, "#b91c1c"); cg.addColorStop(0.5, "#450a0a"); cg.addColorStop(1, "#1c0505");
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.roundRect(96, 70, 48, 76, 14); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(110, 55); ctx.lineTo(130, 55); ctx.lineTo(140, 72); ctx.lineTo(100, 72); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(96, 70, 48, 76, 14); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(110, 54); ctx.lineTo(130, 54); ctx.lineTo(140, 72); ctx.lineTo(100, 72); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#dc2626"; ctx.fillRect(96, 94, 48, 22);
     ctx.fillStyle = "#ffcc00"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("CHILLED", 120, 109);
-    // Fizz bubbles
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    [[108, 82, 3], [130, 86, 2.5], [114, 126, 3], [128, 132, 2.5]].forEach(([bx, by, br]) => {
-      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+  } else if (shape === "pizza") {
+    const pz = ctx.createLinearGradient(70, 58, 170, 145);
+    pz.addColorStop(0, "#fde047"); pz.addColorStop(1, "#d97706");
+    ctx.fillStyle = pz; ctx.beginPath(); ctx.moveTo(120, 56); ctx.lineTo(175, 138); ctx.quadraticCurveTo(120, 155, 65, 138); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#92400e"; ctx.lineWidth = 11; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(66, 138); ctx.quadraticCurveTo(120, 155, 174, 138); ctx.stroke();
+    [[120, 92], [102, 120], [138, 120]].forEach(([px, py]) => { ctx.fillStyle = "#b91c1c"; ctx.beginPath(); ctx.ellipse(px, py, 10, 7, 0, 0, Math.PI * 2); ctx.fill(); });
+  } else if (shape === "burger") {
+    ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.arc(120, 96, 42, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#22c55e"; ctx.fillRect(74, 96, 92, 8);
+    ctx.fillStyle = "#78350f"; ctx.beginPath(); ctx.roundRect(76, 104, 88, 16, 6); ctx.fill();
+    ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.roundRect(78, 120, 84, 16, 8); ctx.fill();
+  } else if (shape === "noodles") {
+    ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(75, 58); ctx.lineTo(165, 86); ctx.moveTo(82, 46); ctx.lineTo(168, 82); ctx.stroke();
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(120, 98, 28, Math.PI, 0); ctx.stroke();
+    const nb = ctx.createLinearGradient(75, 98, 165, 145);
+    nb.addColorStop(0, "#dc2626"); nb.addColorStop(1, "#450a0a");
+    ctx.fillStyle = nb; ctx.beginPath(); ctx.arc(120, 100, 44, 0, Math.PI); ctx.fill();
+  } else if (shape === "dumplings") {
+    [[96, 122], [144, 122], [120, 96]].forEach(([mx, my]) => {
+      const mg = ctx.createRadialGradient(mx - 6, my - 6, 4, mx, my, 24);
+      mg.addColorStop(0, "#ffffff"); mg.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(mx, my, 22, 16, 0, 0, Math.PI * 2); ctx.fill();
     });
+  } else if (shape === "skewer") {
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(45, 140); ctx.lineTo(195, 65); ctx.stroke();
+    [[78, 122, "#fbbf24"], [115, 103, "#ef4444"], [152, 85, "#f59e0b"]].forEach(([x, y, col]) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - 18, y - 18, 36, 36, 8); ctx.fill();
+    });
+  } else if (shape === "drumstick") {
+    ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.roundRect(136, 94, 34, 12, 6); ctx.fill();
+    const cg = ctx.createRadialGradient(95, 102, 6, 105, 112, 42);
+    cg.addColorStop(0, "#fb923c"); cg.addColorStop(1, "#451a03");
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(105, 114, 40, 26, -0.25, 0, Math.PI * 2); ctx.fill();
+  } else if (shape === "fish") {
+    const fg = ctx.createLinearGradient(65, 85, 175, 135);
+    fg.addColorStop(0, "#fb923c"); fg.addColorStop(1, "#7c2d12");
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(112, 115, 48, 24, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(154, 112); ctx.lineTo(182, 92); ctx.lineTo(178, 132); ctx.closePath(); ctx.fill();
+  } else if (shape === "roll") {
+    const rg = ctx.createLinearGradient(70, 80, 170, 135);
+    rg.addColorStop(0, "#fde68a"); rg.addColorStop(1, "#78350f");
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.roundRect(68, 92, 104, 42, 20); ctx.fill();
+    ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.ellipse(74, 113, 10, 17, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (shape === "cup") {
+    ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.roundRect(92, 82, 56, 62, 14); ctx.fill();
+    ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(148, 112, 14, -1.4, 1.4); ctx.stroke();
   } else {
-    const bg2 = ctx.createLinearGradient(75, 95, 165, 145);
-    bg2.addColorStop(0, "#f59e0b"); bg2.addColorStop(1, "#78350f");
-    ctx.fillStyle = bg2;
-    ctx.beginPath(); ctx.arc(120, 105, 44, 0, Math.PI); ctx.fill();
+    // Universal 3D Royal Platter with Dome, Garnish & Hot Steam for ANY dish
+    const dome = ctx.createRadialGradient(105, 92, 8, 120, 112, 50);
+    dome.addColorStop(0, "#fbbf24"); dome.addColorStop(0.6, "#ea580c"); dome.addColorStop(1, "#7c2d12");
+    ctx.fillStyle = dome;
+    ctx.beginPath(); ctx.arc(120, 128, 46, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath(); ctx.ellipse(114, 92, 10, 5, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(128, 92, 10, 5, 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(104, 72); ctx.quadraticCurveTo(98, 58, 106, 44); ctx.moveTo(120, 68); ctx.quadraticCurveTo(126, 54, 118, 40); ctx.moveTo(136, 72); ctx.quadraticCurveTo(130, 58, 138, 44); ctx.stroke();
   }
   ctx.restore();
 
-  ctx.fillStyle = "rgba(0,0,0,0.55)";
-  ctx.beginPath(); ctx.roundRect(52, 188, 136, 28, 14); ctx.fill();
-  ctx.font = "bold 15px sans-serif";
+  // Dynamic 3D Dish Name Badge
+  ctx.fillStyle = "rgba(0,0,0,0.65)";
+  ctx.beginPath(); ctx.roundRect(34, 186, 172, 30, 15); ctx.fill();
+  ctx.font = "bold 13px sans-serif";
   ctx.fillStyle = "#ffcc00";
-  ctx.textAlign = "center";
-  ctx.fillText(tag, 120, 207);
+ctx.textAlign = "center";
+  ctx.fillText(shortTag, 120, 206);
 
   return canvas.toDataURL("image/png");
 };
