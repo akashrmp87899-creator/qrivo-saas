@@ -71,15 +71,20 @@ const openBrandModal = () => {
 };
 
 
-const getActiveBrandColor = () => {
-  try { return JSON.parse(localStorage.getItem("user") || "{}").themeColor || getActiveBrandColor(); } catch (e) { return getActiveBrandColor(); }
+const safeUser = () => {
+  try {
+    const raw = localStorage.getItem("user");
+    if (!raw || raw === "undefined" || raw === "null") return {};
+    const parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === "object") ? parsed : {};
+  } catch (e) {
+    try { localStorage.removeItem("user"); localStorage.removeItem("token"); } catch (_) {}
+    return {};
+  }
 };
-const getActiveBrandLogo = () => {
-  try { return JSON.parse(localStorage.getItem("user") || "{}").logoUrl || ""; } catch (e) { return ""; }
-};
-const getActiveBrandBg = () => {
-  try { return JSON.parse(localStorage.getItem("user") || "{}").bgImageUrl || ""; } catch (e) { return ""; }
-};
+const getActiveBrandColor = () => safeUser().themeColor || "#f5b942";
+const getActiveBrandLogo = () => safeUser().logoUrl || "";
+const getActiveBrandBg = () => safeUser().bgImageUrl || "";
 
 
 const sendWhatsAppBill = (order, resName) => {
