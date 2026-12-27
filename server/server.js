@@ -22,7 +22,7 @@ const Restaurant = mongoose.model("Restaurant", new mongoose.Schema({
   ownerName: String,
   email: { type: String, unique: true },
   password: String,
-  upiId: { type: String, default: "" }, themeColor: { type: String, default: "#ffcc00" }, logoUrl: { type: String, default: "" },
+  upiId: { type: String, default: "" }, themeColor: { type: String, default: "#ffcc00" }, logoUrl: { type: String, default: "" }, bgImageUrl: { type: String, default: "" },
 }));
 
 const MenuItem = mongoose.model("MenuItem", new mongoose.Schema({
@@ -81,7 +81,7 @@ app.post("/api/auth/login", async (req, res) => {
         id: restaurant._id,
         restaurantName: restaurant.restaurantName,
         ownerName: restaurant.ownerName,
-        upiId: restaurant.upiId, themeColor: restaurant.themeColor || "#ffcc00", logoUrl: restaurant.logoUrl || "" || "",
+        upiId: restaurant.upiId, themeColor: restaurant.themeColor || "#ffcc00", logoUrl: restaurant.logoUrl || "", bgImageUrl: restaurant.bgImageUrl || "" || "",
       },
     });
   } catch (err) {
@@ -109,7 +109,7 @@ app.get("/api/restaurant/:restaurantId", async (req, res) => {
     if (!restaurant) return res.status(404).json({ error: "Not found" });
     res.json({
       restaurantName: restaurant.restaurantName,
-      upiId: restaurant.upiId, themeColor: restaurant.themeColor || "#ffcc00", logoUrl: restaurant.logoUrl || "" || "",
+      upiId: restaurant.upiId, themeColor: restaurant.themeColor || "#ffcc00", logoUrl: restaurant.logoUrl || "", bgImageUrl: restaurant.bgImageUrl || "" || "",
     });
   } catch (err) {
     res.status(500).json({ error: "Server error" });

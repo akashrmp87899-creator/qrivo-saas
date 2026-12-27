@@ -5,6 +5,9 @@ const getActiveBrandColor = () => {
 const getActiveBrandLogo = () => {
   try { return JSON.parse(localStorage.getItem("user") || "{}").logoUrl || ""; } catch (e) { return ""; }
 };
+const getActiveBrandBg = () => {
+  try { return JSON.parse(localStorage.getItem("user") || "{}").bgImageUrl || ""; } catch (e) { return ""; }
+};
 
 
 const sendWhatsAppBill = (order, resName) => {
@@ -375,7 +378,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   };
 
   if (!user) {
-    return (<div style={{ minHeight: "100vh", background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontFamily: "Arial" }}>
+    return (<div style={{ minHeight: "100vh", background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontFamily: "Arial" }}>
         <div style={{ background: "#1e293b", padding: "40px", borderRadius: "20px", width: "360px", textAlign: "center" }}>
           <h1 style={{ color: getActiveBrandColor() }}>QRIVO</h1>
           {error && <p style={{ color: "#f87171" }}>{error}</p>}
@@ -401,7 +404,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0f172a", color: "white", fontFamily: "Arial" }}>
+    <div style={{ minHeight: "100vh", background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", color: "white", fontFamily: "Arial" }}>
       <div style={{ display: "flex", justifyContent: "space-between", padding: "20px 40px", background: "#1e293b" }}>
         <h2 style={{ color: getActiveBrandColor(), margin: 0 }}>{getActiveBrandLogo() && <img src={getActiveBrandLogo()} alt="Logo" style={{width:"34px",height:"34px",borderRadius:"50%",objectFit:"cover",marginRight:"10px",verticalAlign:"middle",border:"2px solid " + getActiveBrandColor()}} />}QRIVO — {user.restaurantName}</h2>
         <button onClick={() => setUser(null)} style={{ background: "#ef4444", color: "white", border: "none", padding: "8px 16px", borderRadius: "8px", cursor: "pointer" }}>Logout</button>
@@ -431,15 +434,16 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
       if (!col) return;
       const map = { "1": getActiveBrandColor(), "2": "#10b981", "3": "#f43f5e", "4": "#38bdf8" };
       const chosenColor = map[col.trim()] || col.trim();
-      const logo = prompt("Enter Restaurant Logo Image URL (or leave blank):", user?.logoUrl || "");
+      const logo = prompt("Enter Restaurant Logo Image URL (or leave blank):", getActiveBrandLogo());
+      const bgImg = prompt("Enter Restaurant Background Photo URL (or leave blank for default luxury glow):", getActiveBrandBg());
       const token = localStorage.getItem("token");
       await fetch("/api/restaurant/upi", {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ themeColor: chosenColor, logoUrl: logo || "" })
+        body: JSON.stringify({ themeColor: chosenColor, logoUrl: logo || "", bgImageUrl: bgImg || "" })
       });
       const u = JSON.parse(localStorage.getItem("user") || "{}");
-      u.themeColor = chosenColor; u.logoUrl = logo || "";
+      u.themeColor = chosenColor; u.logoUrl = logo || ""; u.bgImageUrl = bgImg || "";
       localStorage.setItem("user", JSON.stringify(u));
       alert("Brand Theme & Logo Updated! Refreshing...");
       window.location.reload();
@@ -552,8 +556,8 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   );
 }
 
-const inp = { padding: "12px", borderRadius: "8px", border: "1px solid #334155", background: "#0f172a", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: getActiveBrandColor(), color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
+const inp = { padding: "12px", borderRadius: "8px", border: "1px solid #334155", background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: getActiveBrandColor(), color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
 const tabBtn = { padding: "10px 18px", borderRadius: "8px", border: "1px solid #334155", background: "#1e293b", color: "white", cursor: "pointer" };
 const box = { background: "#1e293b", padding: "25px", borderRadius: "16px" };
 const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "15px" };
-const card = { background: "#0f172a", padding: "18px", borderRadius: "12px", border: "1px solid #334155" };
+const card = { background: getActiveBrandBg() ? "linear-gradient(rgba(6,9,19,0.78), rgba(6,9,19,0.88)), url(" + getActiveBrandBg() + ") center/cover fixed" : "radial-gradient(circle at top right, " + getActiveBrandColor() + "28, transparent 45%), radial-gradient(circle at bottom left, #1e1b4b, #060913 75%)", padding: "18px", borderRadius: "12px", border: "1px solid #334155" };
