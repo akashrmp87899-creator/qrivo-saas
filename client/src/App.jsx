@@ -341,7 +341,35 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                     <div style={{ marginTop: "10px" }}>
                       <a href={liveLink} target="_blank" rel="noreferrer" style={{ color: "#ffcc00", fontSize: "13px" }}>
                         Open Customer Menu ↗️
-                      </a>
+                      </a><br/><button onClick={(e) => {
+    const svgEl = e.target.closest("div").querySelector("svg");
+    if (!svgEl) return alert("QR not found");
+    const svgData = new XMLSerializer().serializeToString(svgEl);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 500; canvas.height = 660;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 500, 660);
+      ctx.strokeStyle = "#ffcc00"; ctx.lineWidth = 10; ctx.strokeRect(18, 18, 464, 624);
+      const rName = (typeof user !== "undefined" && user?.restaurantName) ? user.restaurantName : "QRIVO";
+      const tName = e.target.closest("div").querySelector("h3,h4,strong,p,span")?.innerText || "Table QR";
+      ctx.fillStyle = "#ffcc00"; ctx.font = "bold 32px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(rName.toUpperCase(), 250, 82);
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(140, 105, 220, 46);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px sans-serif"; ctx.fillText(tName, 250, 136);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(110, 180, 280, 280);
+      ctx.drawImage(img, 125, 195, 250, 250);
+      ctx.fillStyle = "#4ade80"; ctx.font = "bold 23px sans-serif"; ctx.fillText("SCAN TO VIEW MENU & ORDER", 250, 515);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "18px sans-serif"; ctx.fillText("Instant Order • Digital Bill • UPI Pay", 250, 550);
+      ctx.fillStyle = "#64748b"; ctx.font = "bold 15px sans-serif"; ctx.fillText("Powered by QRIVO", 250, 610);
+      const a = document.createElement("a");
+      a.download = (rName + "_" + tName + "_QR_Card.png").replace(/\s+/g, "_");
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    };
+    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+  }} style={{marginTop:"12px",width:"100%",background:"#10b981",color:"#000",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer",fontSize:"13px"}}>⬇ Download Table QR Card</button>
                     </div>
                   </div>
                 );
