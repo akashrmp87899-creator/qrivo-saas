@@ -2,66 +2,124 @@
 
 
 
+
 const getFoodImg = (name) => {
   const n = (name || "").toLowerCase();
   const canvas = document.createElement("canvas");
-  canvas.width = 160;
-  canvas.height = 160;
+  canvas.width = 240;
+  canvas.height = 240;
   const ctx = canvas.getContext("2d");
 
-  let c1 = "#1e3a8a", tag = "SPECIAL";
-  if (n.includes("paneer")) { c1 = "#b45309"; tag = "PANEER"; }
-  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { c1 = "#991b1b"; tag = "NON-VEG"; }
-  else if (n.includes("water") || n.includes("drink") || n.includes("juice")) { c1 = "#0369a1"; tag = "DRINK"; }
-  else if (n.includes("biryani") || n.includes("rice")) { c1 = "#854d0e"; tag = "BIRYANI"; }
+  let topCol = "#1d4ed8", botCol = "#090d16", tag = "CHEF SPECIAL", dishType = "bowl";
+  if (n.includes("paneer")) { topCol = "#d97706"; botCol = "#271003"; tag = "PANEER"; dishType = "paneer"; }
+  else if (n.includes("fish")) { topCol = "#0284c7"; botCol = "#081c2e"; tag = "FISH"; dishType = "fish"; }
+  else if (n.includes("chicken") || n.includes("mutton") || n.includes("gravy")) { topCol = "#dc2626"; botCol = "#2b0909"; tag = "NON-VEG"; dishType = "chicken"; }
+  else if (n.includes("pizza")) { topCol = "#ea580c"; botCol = "#2b0d03"; tag = "PIZZA"; dishType = "pizza"; }
+  else if (n.includes("roll") || n.includes("egg")) { topCol = "#ca8a04"; botCol = "#261802"; tag = "ROLL"; dishType = "roll"; }
+  else if (n.includes("water") || n.includes("drink") || n.includes("cola") || n.includes("juice")) { topCol = "#0891b2"; botCol = "#061e26"; tag = "DRINK"; dishType = "drink"; }
 
-  const grad = ctx.createLinearGradient(0, 0, 160, 160);
-  grad.addColorStop(0, c1);
-  grad.addColorStop(1, "#0f172a");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 160, 160);
+  const bg = ctx.createRadialGradient(120, 90, 15, 120, 120, 150);
+  bg.addColorStop(0, topCol);
+  bg.addColorStop(1, botCol);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 240, 240);
 
-  // Plate base
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.75)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 12;
   ctx.beginPath();
-  ctx.ellipse(80, 96, 48, 16, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.ellipse(120, 148, 82, 26, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fill();
+  ctx.restore();
+
+  const plateGrad = ctx.createLinearGradient(40, 125, 200, 165);
+  plateGrad.addColorStop(0, "#ffffff");
+  plateGrad.addColorStop(1, "#94a3b8");
+  ctx.beginPath();
+  ctx.ellipse(120, 145, 76, 22, 0, 0, Math.PI * 2);
+  ctx.fillStyle = plateGrad;
   ctx.fill();
 
-  if (tag === "PANEER") {
-    // Skewer & Golden Paneer Cubes
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(35, 95); ctx.lineTo(125, 45); ctx.stroke();
-    [[55, 82, "#f59e0b"], [78, 69, "#ef4444"], [100, 57, "#fbbf24"]].forEach(([x, y, col]) => {
-      ctx.fillStyle = col;
-      ctx.fillRect(x - 12, y - 12, 24, 24);
-    });
-  } else if (tag === "DRINK") {
-    // Cold Glass & Straw
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(85, 65); ctx.lineTo(105, 32); ctx.stroke();
-    ctx.fillStyle = "rgba(186,230,253,0.85)";
-    ctx.beginPath(); ctx.moveTo(60, 50); ctx.lineTo(100, 50); ctx.lineTo(94, 102); ctx.lineTo(66, 102); ctx.closePath(); ctx.fill();
-  } else if (tag === "NON-VEG") {
-    // Chicken Drumstick
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(92, 58, 22, 8);
-    ctx.beginPath(); ctx.arc(114, 58, 6, 0, Math.PI * 2); ctx.arc(114, 66, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ea580c";
-    ctx.beginPath(); ctx.ellipse(74, 72, 26, 18, -0.3, 0, Math.PI * 2); ctx.fill();
-  } else {
-    // Chef Bowl & Steam
-    ctx.fillStyle = "#f59e0b";
-    ctx.beginPath(); ctx.arc(80, 76, 30, 0, Math.PI); ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(68, 56); ctx.lineTo(68, 42); ctx.moveTo(80, 54); ctx.lineTo(80, 38); ctx.moveTo(92, 56); ctx.lineTo(92, 42); ctx.stroke();
-  }
+  ctx.beginPath();
+  ctx.ellipse(120, 145, 58, 15, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fill();
 
-  ctx.font = "bold 16px sans-serif";
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 6;
+
+  if (dishType === "paneer") {
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(45, 140); ctx.lineTo(195, 65); ctx.stroke();
+    [[78, 122, "#fbbf24", "#b45309"], [115, 103, "#ef4444", "#991b1b"], [152, 85, "#f59e0b", "#78350f"]].forEach(([x, y, c1, c2]) => {
+      const g = ctx.createLinearGradient(x - 18, y - 18, x + 18, y + 18);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(x - 18, y - 18, 36, 36, 8); ctx.fill();
+    });
+  } else if (dishType === "pizza") {
+    const pz = ctx.createLinearGradient(70, 60, 170, 145);
+    pz.addColorStop(0, "#fde047"); pz.addColorStop(1, "#d97706");
+    ctx.fillStyle = pz;
+    ctx.beginPath(); ctx.moveTo(120, 58); ctx.lineTo(175, 138); ctx.quadraticCurveTo(120, 155, 65, 138); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#92400e"; ctx.lineWidth = 11; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(66, 138); ctx.quadraticCurveTo(120, 155, 174, 138); ctx.stroke();
+    [[120, 92], [102, 120], [138, 120], [120, 130]].forEach(([px, py]) => {
+      ctx.fillStyle = "#b91c1c";
+      ctx.beginPath(); ctx.ellipse(px, py, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (dishType === "fish") {
+    const fg = ctx.createLinearGradient(65, 85, 175, 135);
+    fg.addColorStop(0, "#fb923c"); fg.addColorStop(0.5, "#ea580c"); fg.addColorStop(1, "#7c2d12");
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.ellipse(112, 115, 48, 24, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(154, 112); ctx.lineTo(182, 92); ctx.lineTo(178, 132); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(82, 110, 4, 0, Math.PI * 2); ctx.fill();
+  } else if (dishType === "chicken") {
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath(); ctx.roundRect(136, 94, 34, 12, 6); ctx.fill();
+    ctx.beginPath(); ctx.arc(170, 94, 8, 0, Math.PI * 2); ctx.arc(170, 106, 8, 0, Math.PI * 2); ctx.fill();
+    const cg = ctx.createRadialGradient(95, 102, 6, 105, 112, 42);
+    cg.addColorStop(0, "#fb923c"); cg.addColorStop(0.6, "#c2410c"); cg.addColorStop(1, "#451a03");
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.ellipse(105, 114, 40, 26, -0.25, 0, Math.PI * 2); ctx.fill();
+  } else if (dishType === "roll") {
+    const rg = ctx.createLinearGradient(70, 80, 170, 135);
+    rg.addColorStop(0, "#fde68a"); rg.addColorStop(0.5, "#d97706"); rg.addColorStop(1, "#78350f");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.roundRect(68, 92, 104, 42, 20); ctx.fill();
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.ellipse(74, 113, 10, 17, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath(); ctx.arc(72, 108, 6, 0, Math.PI * 2); ctx.fill();
+  } else if (dishType === "drink") {
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(126, 95); ctx.lineTo(156, 42); ctx.stroke();
+    const dg = ctx.createLinearGradient(90, 68, 150, 145);
+    dg.addColorStop(0, "rgba(125,211,252,0.95)"); dg.addColorStop(1, "rgba(2,132,199,0.9)");
+    ctx.fillStyle = dg;
+    ctx.beginPath(); ctx.moveTo(90, 68); ctx.lineTo(150, 68); ctx.lineTo(140, 145); ctx.lineTo(100, 145); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.fillRect(102, 76, 14, 14); ctx.fillRect(122, 86, 14, 14);
+  } else {
+    const bg2 = ctx.createLinearGradient(75, 95, 165, 145);
+    bg2.addColorStop(0, "#f59e0b"); bg2.addColorStop(1, "#78350f");
+    ctx.fillStyle = bg2;
+    ctx.beginPath(); ctx.arc(120, 105, 44, 0, Math.PI); ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.beginPath(); ctx.roundRect(52, 188, 136, 28, 14); ctx.fill();
+  ctx.font = "bold 15px sans-serif";
   ctx.fillStyle = "#ffcc00";
   ctx.textAlign = "center";
-  ctx.fillText(tag, 80, 140);
+  ctx.fillText(tag, 120, 207);
+
   return canvas.toDataURL("image/png");
 };
 
