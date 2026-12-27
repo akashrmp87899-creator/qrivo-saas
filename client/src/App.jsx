@@ -161,7 +161,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
               <div style={grid}>
                 {orders.map((o) => (
                   <div key={o.id} style={card}>
-                    <strong style={{ color: "#ffcc00" }}>{o.tableNumber} ({o.paymentMethod || "Cash"})</strong> — <span>{o.status}</span>
+                    <strong style={{ color: "#ffcc00" }}>{o.tableNumber} • {o.paymentMethod || "Cash"} ({o.paymentMethod || "Cash"})</strong> — <span>{o.status}</span>
                     <div style={{ margin: "10px 0" }}>{o.items.map((i, idx) => <div key={idx}>{i.itemName} × {i.qty}</div>)}</div>
                     <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p>
                     {o.status === "Pending" && <button onClick={() => setStatus(o.id, "Preparing")} style={btn}>Start Preparing</button>}
