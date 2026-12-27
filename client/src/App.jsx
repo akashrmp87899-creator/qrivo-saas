@@ -1,4 +1,60 @@
 
+const downloadQrCard = (tableObj, resName) => {
+  const svgEl = document.getElementById("qr-svg-" + tableObj.id);
+  if (!svgEl) return alert("QR not ready");
+  const svgData = new XMLSerializer().serializeToString(svgEl);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 500;
+    canvas.height = 660;
+    const ctx = canvas.getContext("2d");
+
+    // Dark luxury card background & gold border
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, 500, 660);
+    ctx.strokeStyle = "#ffcc00";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(18, 18, 464, 624);
+
+    // Restaurant Name
+    ctx.fillStyle = "#ffcc00";
+    ctx.font = "bold 34px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText((resName || "QRIVO").toUpperCase(), 250, 82);
+
+    // Table Badge
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(140, 105, 220, 46);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText(tableObj.tableNumber, 250, 136);
+
+    // White QR Box
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(110, 180, 280, 280);
+    ctx.drawImage(img, 125, 195, 250, 250);
+
+    // Instructions & Branding
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("SCAN TO VIEW MENU & ORDER", 250, 515);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("Instant Order • Digital Bill • UPI Pay", 250, 550);
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillText("Powered by QRIVO", 250, 610);
+
+    const a = document.createElement("a");
+    a.download = (resName + "_" + tableObj.tableNumber + "_QR_Card.png").replace(/\s+/g, "_");
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
+  img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+};
+
+
 
 
 
