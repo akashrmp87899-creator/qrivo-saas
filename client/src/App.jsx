@@ -280,6 +280,8 @@ export default function App() {
 }
 
 function AdminPanel() {
+  const brandColor = (JSON.parse(localStorage.getItem("user") || "{}").themeColor) || "#ffcc00";
+  const brandLogo = (JSON.parse(localStorage.getItem("user") || "{}").logoUrl) || "";
   const [isRegister, setIsRegister] = useState(false);
   const [restaurantName, setRestaurantName] = useState("");
   const [ownerName, setOwnerName] = useState("");
@@ -416,7 +418,24 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
           <button onClick={() => setTab("orders")} style={tab === "orders" ? btn : tabBtn}>Live Orders ({orders.length})</button>
           <button onClick={() => setTab("menu")} style={tab === "menu" ? btn : tabBtn}>Menu ({menuList.length})</button>
           <button onClick={() => setTab("tables")} style={tab === "tables" ? btn : tabBtn}>Tables & QR ({tableList.length})</button>
-          <button onClick={() => { const u = prompt("Enter Restaurant UPI ID (e.g. name@okaxis):"); if(u) fetch("/api/restaurant/" + (typeof user !== "undefined" ? user.id : restaurant.id) + "/upi", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({upiId:u})}).then(()=>alert("UPI Payment ID Saved!")); }} style={{background:"#10b981", color:"#000", fontWeight:"bold", padding:"10px 16px", borderRadius:"10px", border:"none", cursor:"pointer"}}>Set UPI Payment</button><button onClick={playOrderBell} style={{background:"#3b82f6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🔔 Test Bell</button>
+          <button onClick={() => { const u = prompt("Enter Restaurant UPI ID (e.g. name@okaxis):"); if(u) fetch("/api/restaurant/" + (typeof user !== "undefined" ? user.id : restaurant.id) + "/upi", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({upiId:u})}).then(()=>alert("UPI Payment ID Saved!")); }} style={{background:"#10b981", color:"#000", fontWeight:"bold", padding:"10px 16px", borderRadius:"10px", border:"none", cursor:"pointer"}}>Set UPI Payment</button><button onClick={playOrderBell} style={{background:"#3b82f6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🔔 Test Bell</button><button onClick={async () => {
+      const col = prompt("Choose Theme Color:\n1 = Royal Gold (#ffcc00)\n2 = Emerald Green (#10b981)\n3 = Ruby Red (#f43f5e)\n4 = Royal Blue (#38bdf8)\nOr enter any Hex code:", "1");
+      if (!col) return;
+      const map = { "1": "#ffcc00", "2": "#10b981", "3": "#f43f5e", "4": "#38bdf8" };
+      const chosenColor = map[col.trim()] || col.trim();
+      const logo = prompt("Enter Restaurant Logo Image URL (or leave blank):", user?.logoUrl || "");
+      const token = localStorage.getItem("token");
+      await fetch("/api/restaurant/upi", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ themeColor: chosenColor, logoUrl: logo || "" })
+      });
+      const u = JSON.parse(localStorage.getItem("user") || "{}");
+      u.themeColor = chosenColor; u.logoUrl = logo || "";
+      localStorage.setItem("user", JSON.stringify(u));
+      alert("Brand Theme & Logo Updated! Refreshing...");
+      window.location.reload();
+    }} style={{background:"#8b5cf6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🎨 Brand Theme</button>
         </div>
 
         {tab === "orders" && (
