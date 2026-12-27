@@ -1,4 +1,12 @@
 
+const getActiveBrandColor = () => {
+  try { return JSON.parse(localStorage.getItem("user") || "{}").themeColor || getActiveBrandColor(); } catch (e) { return getActiveBrandColor(); }
+};
+const getActiveBrandLogo = () => {
+  try { return JSON.parse(localStorage.getItem("user") || "{}").logoUrl || ""; } catch (e) { return ""; }
+};
+
+
 const sendWhatsAppBill = (order, resName) => {
   const rawPhone = prompt("Enter Customer WhatsApp Number (10 digits):");
   if (!rawPhone) return;
@@ -63,12 +71,12 @@ const downloadQrCard = (tableObj, resName) => {
     // Dark luxury card background & gold border
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, 500, 660);
-    ctx.strokeStyle = "#ffcc00";
+    ctx.strokeStyle = getActiveBrandColor();
     ctx.lineWidth = 10;
     ctx.strokeRect(18, 18, 464, 624);
 
     // Restaurant Name
-    ctx.fillStyle = "#ffcc00";
+    ctx.fillStyle = getActiveBrandColor();
     ctx.font = "bold 34px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText((resName || "QRIVO").toUpperCase(), 250, 82);
@@ -187,7 +195,7 @@ const getFoodImg = (name) => {
     ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(96, 70, 48, 76, 14); ctx.fill();
     ctx.beginPath(); ctx.moveTo(110, 54); ctx.lineTo(130, 54); ctx.lineTo(140, 72); ctx.lineTo(100, 72); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#dc2626"; ctx.fillRect(96, 94, 48, 22);
-    ctx.fillStyle = "#ffcc00"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("CHILLED", 120, 109);
+    ctx.fillStyle = getActiveBrandColor(); ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText("CHILLED", 120, 109);
   } else if (shape === "pizza") {
     const pz = ctx.createLinearGradient(70, 58, 170, 145);
     pz.addColorStop(0, "#fde047"); pz.addColorStop(1, "#d97706");
@@ -256,7 +264,7 @@ const getFoodImg = (name) => {
   ctx.fillStyle = "rgba(0,0,0,0.65)";
   ctx.beginPath(); ctx.roundRect(34, 186, 172, 30, 15); ctx.fill();
   ctx.font = "bold 13px sans-serif";
-  ctx.fillStyle = "#ffcc00";
+  ctx.fillStyle = getActiveBrandColor();
 ctx.textAlign = "center";
   ctx.fillText(shortTag, 120, 206);
 
@@ -280,7 +288,7 @@ export default function App() {
 }
 
 function AdminPanel() {
-  const brandColor = (JSON.parse(localStorage.getItem("user") || "{}").themeColor) || "#ffcc00";
+  const brandColor = (JSON.parse(localStorage.getItem("user") || "{}").themeColor) || getActiveBrandColor();
   const brandLogo = (JSON.parse(localStorage.getItem("user") || "{}").logoUrl) || "";
   const [isRegister, setIsRegister] = useState(false);
   const [restaurantName, setRestaurantName] = useState("");
@@ -369,7 +377,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   if (!user) {
     return (<div style={{ minHeight: "100vh", background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontFamily: "Arial" }}>
         <div style={{ background: "#1e293b", padding: "40px", borderRadius: "20px", width: "360px", textAlign: "center" }}>
-          <h1 style={{ color: "#ffcc00" }}>QRIVO</h1>
+          <h1 style={{ color: getActiveBrandColor() }}>QRIVO</h1>
           {error && <p style={{ color: "#f87171" }}>{error}</p>}
           <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {isRegister && (
@@ -383,7 +391,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
             <button type="submit" style={btn}>{isRegister ? "Register" : "Login"}</button>
           </form>
           <p style={{ marginTop: "15px", fontSize: "14px" }}>
-            <span onClick={() => setIsRegister(!isRegister)} style={{ color: "#ffcc00", cursor: "pointer" }}>
+            <span onClick={() => setIsRegister(!isRegister)} style={{ color: getActiveBrandColor(), cursor: "pointer" }}>
               {isRegister ? "Already have account? Login" : "New Restaurant? Register"}
             </span>
           </p>
@@ -395,7 +403,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   return (
     <div style={{ minHeight: "100vh", background: "#0f172a", color: "white", fontFamily: "Arial" }}>
       <div style={{ display: "flex", justifyContent: "space-between", padding: "20px 40px", background: "#1e293b" }}>
-        <h2 style={{ color: "#ffcc00", margin: 0 }}>QRIVO — {user.restaurantName}</h2>
+        <h2 style={{ color: getActiveBrandColor(), margin: 0 }}>{getActiveBrandLogo() && <img src={getActiveBrandLogo()} alt="Logo" style={{width:"34px",height:"34px",borderRadius:"50%",objectFit:"cover",marginRight:"10px",verticalAlign:"middle",border:"2px solid " + getActiveBrandColor()}} />}QRIVO — {user.restaurantName}</h2>
         <button onClick={() => setUser(null)} style={{ background: "#ef4444", color: "white", border: "none", padding: "8px 16px", borderRadius: "8px", cursor: "pointer" }}>Logout</button>
       </div>
 
@@ -407,7 +415,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   </div>
   <div style={{ background: "#1e293b", padding: "20px", borderRadius: "14px", border: "1px solid rgba(255,204,0,0.25)" }}>
     <small style={{ color: "#94a3b8" }}>Total Orders</small>
-    <h2 style={{ color: "#ffcc00", margin: "5px 0 0 0" }}>{orders.length}</h2>
+    <h2 style={{ color: getActiveBrandColor(), margin: "5px 0 0 0" }}>{orders.length}</h2>
   </div>
   <div style={{ background: "#1e293b", padding: "20px", borderRadius: "14px", border: "1px solid rgba(255,204,0,0.25)" }}>
     <small style={{ color: "#94a3b8" }}>Active Tables</small>
@@ -421,7 +429,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
           <button onClick={() => { const u = prompt("Enter Restaurant UPI ID (e.g. name@okaxis):"); if(u) fetch("/api/restaurant/" + (typeof user !== "undefined" ? user.id : restaurant.id) + "/upi", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({upiId:u})}).then(()=>alert("UPI Payment ID Saved!")); }} style={{background:"#10b981", color:"#000", fontWeight:"bold", padding:"10px 16px", borderRadius:"10px", border:"none", cursor:"pointer"}}>Set UPI Payment</button><button onClick={playOrderBell} style={{background:"#3b82f6",color:"#fff",fontWeight:"bold",padding:"10px 14px",borderRadius:"10px",border:"none",cursor:"pointer"}}>🔔 Test Bell</button><button onClick={async () => {
       const col = prompt("Choose Theme Color:\n1 = Royal Gold (#ffcc00)\n2 = Emerald Green (#10b981)\n3 = Ruby Red (#f43f5e)\n4 = Royal Blue (#38bdf8)\nOr enter any Hex code:", "1");
       if (!col) return;
-      const map = { "1": "#ffcc00", "2": "#10b981", "3": "#f43f5e", "4": "#38bdf8" };
+      const map = { "1": getActiveBrandColor(), "2": "#10b981", "3": "#f43f5e", "4": "#38bdf8" };
       const chosenColor = map[col.trim()] || col.trim();
       const logo = prompt("Enter Restaurant Logo Image URL (or leave blank):", user?.logoUrl || "");
       const token = localStorage.getItem("token");
@@ -440,14 +448,14 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
 
         {tab === "orders" && (
           <div style={box}>
-            <h2 style={{ color: "#ffcc00", marginTop: 0 }}>Live Orders</h2>
+            <h2 style={{ color: getActiveBrandColor(), marginTop: 0 }}>Live Orders</h2>
             {orders.length === 0 ? <p>No orders yet.</p> : (
               <div style={grid}>
                 {orders.map((o) => (
                   <div key={o.id} style={card}>
-                    <strong style={{ color: "#ffcc00" }}>{o.tableNumber}</strong> — <span>{o.status}</span>
+                    <strong style={{ color: getActiveBrandColor() }}>{o.tableNumber}</strong> — <span>{o.status}</span>
                     <div style={{ margin: "10px 0" }}>{o.items.map((i, idx) => <div key={idx}>{i.itemName} × {i.qty}</div>)}</div>
-                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p><div style={{marginTop:"8px"}}><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{background:"#334155",color:"#ffcc00",border:"1px solid #ffcc00",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",cursor:"pointer",fontSize:"12px"}}>Print Bill</button><button onClick={() => sendWhatsAppBill(o, user?.restaurantName)} style={{marginLeft:"8px",background:"#22c55e",color:"#000",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"12px"}}>WhatsApp Bill</button></div>
+                    <p style={{ color: "#4ade80", fontWeight: "bold" }}>Total: ₹{o.totalAmount}</p><div style={{marginTop:"8px"}}><button onClick={() => printThermalBill(o, user?.restaurantName)} style={{background:"#334155",color:getActiveBrandColor(),border:"1px solid #ffcc00",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",cursor:"pointer",fontSize:"12px"}}>Print Bill</button><button onClick={() => sendWhatsAppBill(o, user?.restaurantName)} style={{marginLeft:"8px",background:"#22c55e",color:"#000",fontWeight:"bold",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"12px"}}>WhatsApp Bill</button></div>
                     {o.status === "Pending" && <button onClick={() => setStatus(o.id, "Preparing")} style={btn}>Start Preparing</button>}
                     {o.status === "Preparing" && <button onClick={() => setStatus(o.id, "Served")} style={{ ...btn, background: "#4ade80" }}>Mark Served</button>}
                   </div>
@@ -459,7 +467,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
 
         {tab === "menu" && (
           <div style={box}>
-            <h2 style={{ color: "#ffcc00", marginTop: 0 }}>Add Dish</h2>
+            <h2 style={{ color: getActiveBrandColor(), marginTop: 0 }}>Add Dish</h2>
             <form onSubmit={addMenu} style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
               <input placeholder="Dish Name" value={itemName} onChange={(e) => setItemName(e.target.value)} style={inp} required />
               <input type="number" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} style={inp} required />
@@ -473,7 +481,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
             <div style={grid}>
               {menuList.map((m) => (
                 <div key={m.id} style={card}>
-                  <small style={{ color: "#ffcc00" }}>{m.category}</small>
+                  <small style={{ color: getActiveBrandColor() }}>{m.category}</small>
                   <h3><div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"8px",margin:"6px 0"}}><img src={getFoodImg(m.itemName)} alt={m.itemName} style={{width:"76px",height:"76px",borderRadius:"14px",objectFit:"cover",border:"2px solid #ffcc00"}} /><span>{m.itemName}</span></div></h3>
                   <p>₹{m.price}</p>
                 </div>
@@ -484,7 +492,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
 
         {tab === "tables" && (
           <div style={box}>
-            <h2 style={{ color: "#ffcc00", marginTop: 0 }}>Table QR Codes</h2>
+            <h2 style={{ color: getActiveBrandColor(), marginTop: 0 }}>Table QR Codes</h2>
             <form onSubmit={addTable} style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
               <input placeholder="Table Number (e.g. Table 01)" value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} style={inp} required />
               <button type="submit" style={btn}>Generate QR</button>
@@ -494,12 +502,12 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
                 const liveLink = window.location.origin + "/?restaurant=" + user.id + "&table=" + encodeURIComponent(t.tableNumber);
                 return (
                   <div key={t.id} style={{ ...card, textAlign: "center" }}>
-                    <h3 style={{ color: "#ffcc00" }}>{t.tableNumber}</h3>
+                    <h3 style={{ color: getActiveBrandColor() }}>{t.tableNumber}</h3>
                     <div style={{ background: "white", padding: "10px", borderRadius: "10px", display: "inline-block" }}>
                       <QRCodeCanvas value={liveLink} size={120} />
                     </div>
                     <div style={{ marginTop: "10px" }}>
-                      <a href={liveLink} target="_blank" rel="noreferrer" style={{ color: "#ffcc00", fontSize: "13px" }}>
+                      <a href={liveLink} target="_blank" rel="noreferrer" style={{ color: getActiveBrandColor(), fontSize: "13px" }}>
                         Open Customer Menu ↗️
                       </a><br/><button onClick={async (e) => {
     const cardBox = e.target.parentElement.parentElement;
@@ -512,8 +520,8 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
     canvas.width = 500; canvas.height = 660;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 500, 660);
-    ctx.strokeStyle = "#ffcc00"; ctx.lineWidth = 10; ctx.strokeRect(18, 18, 464, 624);
-    ctx.fillStyle = "#ffcc00"; ctx.font = "bold 32px sans-serif"; ctx.textAlign = "center";
+    ctx.strokeStyle = getActiveBrandColor(); ctx.lineWidth = 10; ctx.strokeRect(18, 18, 464, 624);
+    ctx.fillStyle = getActiveBrandColor(); ctx.font = "bold 32px sans-serif"; ctx.textAlign = "center";
     ctx.fillText(rName.toUpperCase(), 250, 82);
     ctx.fillStyle = "#1e293b"; ctx.fillRect(140, 105, 220, 46);
     ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px sans-serif"; ctx.fillText(tName, 250, 136);
@@ -544,7 +552,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
   );
 }
 
-const inp = { padding: "12px", borderRadius: "8px", border: "1px solid #334155", background: "#0f172a", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: "#ffcc00", color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
+const inp = { padding: "12px", borderRadius: "8px", border: "1px solid #334155", background: "#0f172a", color: "white", flex: 1 };const btn = { padding: "10px 18px", borderRadius: "8px", border: "none", background: getActiveBrandColor(), color: "#0f172a", fontWeight: "bold", cursor: "pointer" };
 const tabBtn = { padding: "10px 18px", borderRadius: "8px", border: "1px solid #334155", background: "#1e293b", color: "white", cursor: "pointer" };
 const box = { background: "#1e293b", padding: "25px", borderRadius: "16px" };
 const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "15px" };
