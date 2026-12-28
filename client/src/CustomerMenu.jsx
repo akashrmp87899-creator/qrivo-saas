@@ -250,14 +250,14 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
                       onClick={() => setPaymentMethod("UPI Online")}
                       className={`flex-1 py-2 rounded-lg border ${paymentMethod === "UPI Online" ? "bg-amber-500 text-slate-950 border-amber-500" : "bg-slate-950 text-slate-300 border-slate-700"}`}
                     >
-                      Pay via UPI (GPay/PhonePe)
+                      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:"6px",fontWeight:"800",fontSize:"13px"}}><span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"22px",height:"22px",borderRadius:"6px",background:"linear-gradient(135deg,#3b82f6,#1d4ed8)",color:"#fff",fontSize:"11px",fontWeight:"900",boxShadow:"0 2px 5px rgba(0,0,0,0.4)"}}>G</span><span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"22px",height:"22px",borderRadius:"6px",background:"linear-gradient(135deg,#9333ea,#581c87)",color:"#fff",fontSize:"11px",fontWeight:"900",boxShadow:"0 2px 5px rgba(0,0,0,0.4)"}}>पे</span><span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"22px",height:"22px",borderRadius:"6px",background:"linear-gradient(135deg,#06b6d4,#0e7490)",color:"#fff",fontSize:"10px",fontWeight:"900",boxShadow:"0 2px 5px rgba(0,0,0,0.4)"}}>UPI</span><span>Pay Online</span></div>
                     </button>
                   )}
                   <button
                     onClick={() => setPaymentMethod("Cash at Counter")}
                     className={`flex-1 py-2 rounded-lg border ${paymentMethod === "Cash at Counter" ? "bg-amber-500 text-slate-950 border-amber-500" : "bg-slate-950 text-slate-300 border-slate-700"}`}
                   >
-                    Pay Cash at Counter
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:"6px",fontWeight:"800",fontSize:"13px"}}><span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"24px",height:"22px",borderRadius:"6px",background:"linear-gradient(135deg,#22c55e,#15803d)",color:"#fff",fontSize:"13px",fontWeight:"900",boxShadow:"0 2px 5px rgba(0,0,0,0.4)"}}>₹</span><span>Cash Counter</span></div>
                   </button>
                 </div>
                 <button
@@ -265,7 +265,7 @@ export default function CustomerMenu({ restaurantId, tableNumber }) {
                   className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl flex justify-between px-5"
                 >
                   <span>{cartItems.reduce((s, i) => s + i.qty, 0)} Items • ₹{totalAmount}</span>
-                  <span>{paymentMethod === "UPI Online" && restaurantInfo.upiId ? "Proceed to Pay →" : "Place Order Now →"}</span>
+                  <span>{paymentMethod === "UPI Online" && restaurantInfo.upiId ? "  |   Proceed to Pay →" : "Place Order Now →"}</span>
                 </button>
               </>
             )}
