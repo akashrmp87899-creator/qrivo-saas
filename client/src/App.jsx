@@ -387,6 +387,8 @@ function AdminPanel() {
   const [tableList, setTableList] = useState([]);
   const [tableNumber, setTableNumber] = useState("");
   const [orders, setOrders] = useState([]);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const [selectedDate, setSelectedDate] = useState(todayStr);
 const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
   useEffect(() => {
     if (!user) return;
@@ -451,7 +453,7 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
-    setOrders(orders.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    setOrders(orders.filter(o => selectedDate === "ALL" || (o.createdAt ? new Date(o.createdAt).toISOString().slice(0, 10) : todayStr) === selectedDate).map((o) => (o.id === orderId ? { ...o, status } : o)));
   };
 
   if (!user) {
@@ -511,10 +513,10 @@ const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0),
 
         {tab === "orders" && (
           <div style={box}>
-            <h2 style={{ color: getActiveBrandColor(), marginTop: 0 }}>Live Orders</h2>
+            <div style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:"8px",marginBottom:"14px"}}><button onClick={() => setSelectedDate(todayStr)} style={{padding:"6px 14px",borderRadius:"8px",border:"1px solid " + getActiveBrandColor(),background:selectedDate === todayStr ? getActiveBrandColor() : "transparent",color:selectedDate === todayStr ? "#000" : "#fff",fontWeight:"bold",cursor:"pointer",fontSize:"12px"}}>📅 Today</button><input type="date" value={selectedDate === "ALL" ? "" : selectedDate} onChange={(e) => e.target.value && setSelectedDate(e.target.value)} style={{padding:"5px 10px",borderRadius:"8px",border:"1px solid " + getActiveBrandColor(),background:"#0f172a",color:"#fff",fontSize:"12px",cursor:"pointer"}} /><button onClick={() => setSelectedDate("ALL")} style={{padding:"6px 14px",borderRadius:"8px",border:"1px solid " + getActiveBrandColor(),background:selectedDate === "ALL" ? getActiveBrandColor() : "transparent",color:selectedDate === "ALL" ? "#000" : "#fff",fontWeight:"bold",cursor:"pointer",fontSize:"12px"}}>📊 All History</button></div><h2 style={{ color: getActiveBrandColor(), marginTop: 0 }}>Live Orders ({selectedDate === "ALL" ? "All Time" : selectedDate === todayStr ? "Today" : selectedDate})</h2>
             {orders.length === 0 ? <p>No orders yet.</p> : (
               <div style={grid}>
-                {orders.map((o) => (
+                {orders.filter(o => selectedDate === "ALL" || (o.createdAt ? new Date(o.createdAt).toISOString().slice(0, 10) : todayStr) === selectedDate).map((o) => (
                   <div key={o.id} style={card}>
                     <strong style={{ color: getActiveBrandColor() }}>{o.tableNumber}</strong> — <span>{o.status}</span>
                     <div style={{ margin: "10px 0" }}>{o.items.map((i, idx) => <div key={idx}>{i.itemName} × {i.qty}</div>)}</div>
